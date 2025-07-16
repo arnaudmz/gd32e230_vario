@@ -1,0 +1,24 @@
+#!/usr/bin/expect
+spawn telnet 127.0.0.1 4444
+
+expect > {send "rtt setup 0x20000000 0x1000 \"SEGGER RTT\"\n"}
+
+expect > {send "rtt start\n"}
+
+expect > {send "rtt server stop 19021\n"}
+
+expect > {send "rtt server start 19021 0 \n"}
+expect "Listening on port 19021 for rtt connections"
+
+trap {
+  send_user "\n\nCTRL-C pressed. Stopping RTT server and exiting\n"
+  send "rtt server stop 19021\n"
+  exit
+} SIGINT
+
+# Exit
+expect > {send "exit\n"}
+
+spawn ./openocd_telnet_rtt.sh
+set timeout -1
+expect "some string that wont occur so we wait forever" {send "exit\n"}
