@@ -2,6 +2,7 @@
 #include "sysConfig.h"
 #include <SEGGER_RTT.h>
 #include <stdint.h>
+#include <string.h>
 
 system_t mcu;
 
@@ -18,11 +19,6 @@ void gpios_config() {
     gpio_mode_set(GPIOA, GPIO_MODE_AF, GPIO_PUPD_NONE, GPIO_PIN_3);
     gpio_output_options_set(GPIOA, GPIO_OTYPE_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_3);
 
-    // SPI
-    // gpio_af_set(GPIOA, GPIO_AF_0, GPIO_PIN_4 | GPIO_PIN_5 | GPIO_PIN_6 | GPIO_PIN_7);
-    // gpio_mode_set(GPIOA, GPIO_MODE_AF, GPIO_PUPD_NONE, GPIO_PIN_4 | GPIO_PIN_5 | GPIO_PIN_6 | GPIO_PIN_7);
-    // gpio_output_options_set(GPIOA, GPIO_OTYPE_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_4 | GPIO_PIN_5 | GPIO_PIN_6 | GPIO_PIN_7);
-
     gpio_mode_set(GPIOB, GPIO_MODE_OUTPUT, GPIO_PUPD_NONE, PORTB_ENABLED_GPIOS);
     gpio_output_options_set(GPIOB, GPIO_OTYPE_PP, GPIO_OSPEED_50MHZ, PORTB_ENABLED_GPIOS);
     gpio_mode_set(GPIOA, GPIO_MODE_OUTPUT, GPIO_PUPD_NONE, PORTA_ENABLED_GPIOS);
@@ -38,63 +34,49 @@ void gpio_blink(uint32_t gpio_periph, uint32_t pin, uint32_t loops) {
     }
 }
 
-void pause() {
-    for(uint32_t i = 0; i < 170; i++) {
-        asm("nop");
-    }
-}
-
 // Ugly bitbanging to mimic SPI comm on the right wires
-void spi_out_single_val(uint8_t val){
+void spi_out_single_val(uint16_t val){
     // enable NSS
     gpio_bit_reset(GPIOA, GPIO_PIN_15);
-    pause();
-    for(uint8_t i = 0; i < 8; i++) {
-        if(val & (1 << (7 - i))) {
+    // 9  bits are handled here
+    for(uint8_t i = 0; i < 9; i++) {
+        if(val & (1 << (8 - i))) {
             gpio_bit_set(GPIOA, GPIO_PIN_7);
         } else {
             gpio_bit_reset(GPIOA, GPIO_PIN_7);
         }
-        pause();
         gpio_bit_set(GPIOB, GPIO_PIN_1);
-        pause();
         gpio_bit_reset(GPIOB, GPIO_PIN_1);
-        pause();
     }
-    // 9th bit?
-    pause();
-    gpio_bit_set(GPIOB, GPIO_PIN_1);
-    pause();
-    gpio_bit_reset(GPIOB, GPIO_PIN_1);
-    pause();
     // disable NSS
     gpio_bit_set(GPIOA, GPIO_PIN_15);
-    pause();
-    pause();
 }
 
-void spi_out_vals(uint8_t *vals, uint8_t len) {
+void spi_out_vals(uint16_t *vals, uint8_t len) {
     for (uint8_t i = 0; i < len; i++) {
         spi_out_single_val(vals[i]);
     }
 }
 
 void lcd_init() {
-  uint8_t seq[] = {0x17, 0x58, 0x08, 0x00, 0x40, 0x78, 0x2B, 0x30,
-                   0x38, 0x52, 0x78, 0x50, 0x60, 0x52, 0x57};
-  spi_out_vals(seq, sizeof(seq));
+  uint16_t seq[] = {0x2f, 0xb0, 0x10, 0x00, 0x81, 0xf1, 0x57, 0x60,
+                    0x70, 0xa4, 0xf0, 0xa0, 0xc0, 0xa4, 0xaf};
+  spi_out_vals(seq, sizeof(seq) / 2);
 }
 
-void lcd_draw() {
-  uint8_t seq[] = {
-      0x58, 0x08, 0x00, 0x80, 0x86, 0x87, 0x80, 0x80, 0x82, 0x80, 0x80,
-      0x82, 0x87, 0x82, 0x87, 0x86, 0x87, 0x82, 0x87, 0x82, 0x85, 0x80,
-      0x80, 0x80, 0x80, 0x87, 0x85, 0x87, 0x85, 0x81, 0x80, 0x80, 0x80,
-      0x80, 0x80, 0x80, 0x87, 0x85, 0x82, 0x85, 0x87, 0x85, 0x87, 0x80,
-      0x80, 0x80, 0x80, 0x86, 0x80, 0x80, 0x87, 0x82, 0x87, 0x82, 0x81,
-      0x80, 0x82, 0x87, 0x82, 0x87, 0x86, 0x87, 0x80,
-  };
-  spi_out_vals(seq, sizeof(seq));
+uint8_t chars[60];
+
+void lcd_display() {
+    spi_out_single_val(0xb0);
+    spi_out_single_val(0x10);
+    spi_out_single_val(0x00);
+    for(uint8_t i = 0; i < sizeof(chars); i++) {
+        spi_out_single_val(0x100 | chars[i]);
+    }
+}
+
+void lcd_wipe() {
+    memset(chars, 0, sizeof(chars));
 }
 
 int main(void) {
@@ -112,16 +94,27 @@ int main(void) {
     delay_1ms(40);
     lcd_init();
     delay_1ms(20);
-    lcd_draw();
+    lcd_wipe();
     delay_1ms(2);
-    //gpio_bit_reset(GPIOA, GPIO_PIN_4);
-    //gpio_bit_reset(GPIOA, GPIO_PIN_8);
-    //gpio_bit_set(GPIOB, GPIO_PIN_6);
-    gpio_bit_set(GPIOB, GPIO_PIN_7);
+    //gpio_bit_set(GPIOB, GPIO_PIN_7);
     delay_1ms(2);
+    uint8_t c = 0;
+    uint8_t i = 0;
     while (1) {
-        lcd_draw();
-        delay_1ms(500);
+        //lcd_draw();
+        //delay_1ms(500);
+        lcd_display();
+        delay_1ms(10);
+        c = (c << 1) | 1;
+        if(c > 0xf) {
+            c = 0;
+            i++;
+            if (i == 60) {
+                i = 0;
+                lcd_wipe();
+            }
+        }
+        chars[i] = c;
         //gpio_bit_set(GPIOB, GPIO_PIN_7);
         //delay_1ms(500);
         //gpio_bit_reset(GPIOB, GPIO_PIN_7);

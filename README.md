@@ -68,6 +68,8 @@ Dump-boot-full
 - D6: Pin 12 (ON/OFF)
 - D7: Pin 2 (C/D)
 
+Warning : SPI is 9 bits!!!
+
 ## Battery Charging
 ### GPIO
 - [PA5] → TC4056-6, (STDBY: 0 = charged, 1 = not charged)
