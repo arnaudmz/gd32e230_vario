@@ -8,5 +8,5 @@
 
 void temp_press_init();
 void temp_press_go();
-extern uint32_t last_temp;
-extern uint32_t last_alt;
+extern int32_t last_temp;
+extern int32_t last_alt;

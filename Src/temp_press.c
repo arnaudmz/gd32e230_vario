@@ -5,8 +5,8 @@
 #define I2C1_SLAVE_ADDRESS (0x76 << 1)
 #define HP293N_ADC_FULL_RES 0b01000000
 #define HP293N_GET_TEMP_ALT 0x11
-uint32_t last_temp;
-uint32_t last_alt;
+int32_t last_temp;
+int32_t last_alt;
 
 static void temp_press_gpios_config(void) {
     /* I2C1 GPIO ports */

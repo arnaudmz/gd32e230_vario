@@ -36,44 +36,25 @@ int main(void) {
     lcd_init();
     gpios_config();
     temp_press_init();
-    int8_t val = -99;
+    temp_press_go();
+    int32_t alt = last_alt;
     while (1) {
-        // lcd_set_digit(LCD_DIGIT_SPEED_TENS, val < 0 ? LCD_CHAR_MINUS: LCD_CHAR_BLANK);
-        // lcd_set_digit(LCD_DIGIT_SPEED_UNITS, abs(val/10));
-        // lcd_set_digit(LCD_DIGIT_SPEED_DECIS, abs(val%10));
         // lcd_set_digit(LCD_DIGIT_TIME_HOURS_TENS, 1);
         // lcd_set_digit(LCD_DIGIT_TIME_HOURS_UNITS, 8);
         // lcd_set_digit(LCD_DIGIT_TIME_MINUTES_TENS, 4);
         // lcd_set_digit(LCD_DIGIT_TIME_MINUTES_UNITS, abs(val%10));
-        // lcd_set_digit(LCD_DIGIT_TEMPERATURE_HUNDS, LCD_CHAR_MINUS);
-        // lcd_set_digit(LCD_DIGIT_TEMPERATURE_TENS, 2);
-        // lcd_set_digit(LCD_DIGIT_TEMPERATURE_UNITS, 4);
-        // lcd_display_refresh();
         temp_press_go();
-        SEGGER_RTT_printf(0, "temp: %u.\r\n", last_temp);
-        SEGGER_RTT_printf(0, "alt: %u.\r\n", last_alt);
-        delay_1ms(1000);
-        //gpio_bit_set(GPIOA, GPIO_PIN_8);
-        //delay_1ms(100);
-        //gpio_bit_reset(GPIOA, GPIO_PIN_8);
-        val++;
-        if (val > 99) {
-            val = -99;
-        }
-        //c = (c << 1) | 1;
-        //if(c > 0xf) {
-        //    c = 0;
-        //    i++;
-        //    if (i == 52) {
-        //        i = 45;
-        //        lcd_wipe();
-        //    }
-        //}
-        //chars[i] = c;
-        //gpio_bit_set(GPIOB, GPIO_PIN_7);
-        //delay_1ms(500);
-        //gpio_bit_reset(GPIOB, GPIO_PIN_7);
-        //SEGGER_RTT_printf(0, "trololo: %u.\r\n", 12345);
+        int32_t new_alt = alt * 9 / 10 + last_alt / 10;
+        int32_t delta_alt = (new_alt/10 - alt/10);
+        //SEGGER_RTT_printf(0, "alt: %u, last: %u, new: %u, delta: %d\n", alt, last_alt, new_alt, delta_alt);
+        alt = new_alt;
+        lcd_set_digit(LCD_DIGIT_SPEED_TENS, delta_alt < 0 ? LCD_CHAR_MINUS: LCD_CHAR_BLANK);
+        lcd_set_digit(LCD_DIGIT_SPEED_UNITS, abs(delta_alt/10));
+        lcd_set_digit(LCD_DIGIT_SPEED_DECIS, abs(delta_alt%10));
+        lcd_set_digit(LCD_DIGIT_TEMPERATURE_TENS, last_temp/1000);
+        lcd_set_digit(LCD_DIGIT_TEMPERATURE_UNITS, (last_temp/100)%10);
+        lcd_display_refresh();
+        delay_1ms(860);
     }
 }
 
