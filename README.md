@@ -14,8 +14,8 @@
 - [PA8]  → [LCD_P3][LCD_P6]
 - [PA9]  → ?
 - [PA10] → ?
-- [PA11] → ?
-- [PA12] → ?
+- [PA11] → I2C1 SCL Temperature / Pressure / Altitude
+- [PA12] → I2C1 SDA Temperature / Pressure / Altitude
 - [PA13] → SWDIO
 - [PA14] → SWCLK
 - [PA15] → [LCD_P8] → SPI LCD NSS
@@ -69,6 +69,27 @@ Dump-boot-full
 - D7: Pin 2 (C/D)
 
 Warning : SPI is 9 bits!!!
+
+### Segments
+
+- 0: time hours tens hi
+- 1: temperature units low + °C indicator
+- 2: temperature units hi
+- 45: speed tens hi
+- 46: speed tens low
+- 47: speed units hi
+- 48: speed units low
+- 49: speed dec hi
+- 50: speed dec low + UTC
+- 51: KHM MPH ↑↓
+- 52: battery level
+- 53: time minutes units low
+- 54: time minutes units hi
+- 55: time minutes tens low
+- 56: time minutes tens hi
+- 57: time hours units low
+- 58: time hours units hi
+- 59: time hours tens low
 
 ## Battery Charging
 ### GPIO

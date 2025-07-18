@@ -34,7 +34,8 @@ static inline void rcu_config(void)
     rcu_periph_clock_enable(RCU_GPIOB);
     rcu_periph_clock_enable(RCU_GPIOC);
     /* enable DMA clock*/
-    rcu_periph_clock_enable(RCU_DMA);
+    //rcu_periph_clock_enable(RCU_DMA);
+    rcu_periph_clock_enable(RCU_I2C1);
     /* enable USART clock */
     //rcu_periph_clock_enable(RCU_USART0);
 }

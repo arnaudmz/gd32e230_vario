@@ -1,0 +1,26 @@
+{
+  "configurations": [
+    {
+      "name": "linux-gcc-x64",
+      "compilerPath": "/usr/bin/gcc",
+      "includePath": [
+        "${workspaceFolder}/**"
+      ],
+      "defines": [
+        "GD32E23X",
+        "USE_STDPERIPH_DRIVER",
+        "_GNU_SOURCE"
+      ],
+      "cStandard": "${default}",
+      "cppStandard": "${default}",
+      "compilerArgs": [
+        "-fsingle-precision-constant",
+        "-Wdouble-promotion",
+        "-freciprocal-math"
+      ],
+      "intelliSenseMode": "linux-gcc-x64",
+      "compileCommands": "compile_commands.json"
+    }
+  ],
+  "version": 4
+}
