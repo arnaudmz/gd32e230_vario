@@ -9,6 +9,7 @@
 #include <string.h>
 
 
+#define ARRAY_SIZE(arr_name)      (uint32_t)(sizeof(arr_name) / sizeof(*(arr_name)))
 
 //
 // System data struct
@@ -36,7 +37,6 @@ static inline void rcu_config(void) {
     /* enable DMA clock*/
     //rcu_periph_clock_enable(RCU_DMA);
     //rcu_periph_clock_enable(RCU_CFGCMP);
-    rcu_periph_clock_enable(RCU_I2C1);
     rcu_periph_clock_enable(RCU_PMU);
     /* enable USART clock */
     //rcu_periph_clock_enable(RCU_USART0);

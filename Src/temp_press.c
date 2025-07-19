@@ -33,6 +33,7 @@ static void i2c_config(void) {
 }
 
 void temp_press_init() {
+    rcu_periph_clock_enable(RCU_I2C1);
     temp_press_gpios_config();
     i2c_config();
 }

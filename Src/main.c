@@ -33,10 +33,11 @@ int main(void) {
         // lcd_set_digit(LCD_DIGIT_TIME_HOURS_UNITS, 8);
         // lcd_set_digit(LCD_DIGIT_TIME_MINUTES_TENS, 4);
         // lcd_set_digit(LCD_DIGIT_TIME_MINUTES_UNITS, abs(val%10));
+        gps_wait_for_next_frame();
         temp_press_go();
         int32_t new_alt = alt * 9 / 10 + last_alt / 10;
         int32_t delta_alt = (new_alt/10 - alt/10);
-        //SEGGER_RTT_printf(0, "alt: %u, last: %u, new: %u, delta: %d\n", alt, last_alt, new_alt, delta_alt);
+        ////SEGGER_RTT_printf(0, "alt: %u, last: %u, new: %u, delta: %d\n", alt, last_alt, new_alt, delta_alt);
         alt = new_alt;
         lcd_set_digit(LCD_DIGIT_SPEED_TENS, delta_alt < 0 ? LCD_CHAR_MINUS: LCD_CHAR_BLANK);
         lcd_set_digit(LCD_DIGIT_SPEED_UNITS, abs(delta_alt/10));
@@ -44,13 +45,13 @@ int main(void) {
         lcd_set_digit(LCD_DIGIT_TEMPERATURE_TENS, last_temp/1000);
         lcd_set_digit(LCD_DIGIT_TEMPERATURE_UNITS, (last_temp/100)%10);
         lcd_display_refresh();
-        delay_1ms(860);
-        uint8_t p0 = gpio_input_bit_get(GPIOA, GPIO_PIN_0);
-        uint8_t p1 = gpio_input_bit_get(GPIOA, GPIO_PIN_1);
-        SEGGER_RTT_printf(0, "p0: %u, p1: %u\n", p0, p1);
-        if(p0 == SET){
-            shutdown();
-        }
+        //delay_1ms(860);
+        //uint8_t p0 = gpio_input_bit_get(GPIOA, GPIO_PIN_0);
+        //uint8_t p1 = gpio_input_bit_get(GPIOA, GPIO_PIN_1);
+        //SEGGER_RTT_printf(0, "p0: %u, p1: %u\n", p0, p1);
+        //if(p0 == SET){
+        //    shutdown();
+        //}
     }
 }
 

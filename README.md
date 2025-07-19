@@ -148,6 +148,7 @@ $GAGSV,1,1,0,7*43
 - [~] Buttons
 - [X] Power Consumption
 - [~] Stop / Start
+- [→] USART handling
 - [ ] GPS Parsing
 - [ ] Flight Start/Stop
 - [ ] Battery level
