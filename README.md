@@ -50,7 +50,6 @@ LCD connector PIN Numbers also match the markings on the PCB
 - Pin 9: [PB0] RESET (0 when off, 1 during 50ms, then 0 during 50 ms, then 1 forever)
 - Pin 10: Command/Data? (0: command, 1: data) (same as 2?)
 - Pin 11: [PB7] (via MOSFET) LCD Backlight
-(- Pin 11: INIT? (0 at boot, 1 during RESET + command mode frame + first data frame, 0 in data mode))
 - Pin 12: [PB5] ON/OFF? (0: off, 1: on)
 
 LCD Power: [PB5]
@@ -148,8 +147,8 @@ $GAGSV,1,1,0,7*43
 - [~] Buttons
 - [X] Power Consumption
 - [~] Stop / Start
-- [→] USART handling
-- [ ] GPS Parsing
+- [~] USART handling
+- [→] GPS Parsing
 - [ ] Flight Start/Stop
 - [ ] Battery level
 - [ ] Charging mode

@@ -1,4 +1,5 @@
 #include "lcd.h"
+#include "gd32e23x_libopt.h"
 
 // Ugly bitbanging to mimic SPI comm on the right wires
 static void spi_out_single_val(uint16_t val){
@@ -25,21 +26,17 @@ static void spi_out_vals(uint16_t *vals, uint8_t len) {
 }
 
 static inline void lcd_init_frame() {
-  uint16_t seq[] = {0x2f, 0xb0, 0x10, 0x00, 0x81, 0xf1, 0x57, 0x60,
+    uint16_t seq[] = {0x2f, 0xb0, 0x10, 0x00, 0x81, 0xf1, 0x57, 0x60,
                     0x70, 0xa4, 0xf0, 0xa0, 0xc0, 0xa4, 0xaf};
-  spi_out_vals(seq, sizeof(seq) / 2);
+    spi_out_vals(seq, ARRAY_SIZE(seq));
 }
-
-typedef struct __attribute__((packed)) {
-    uint8_t padding:4;
-    uint8_t s:4;
-} segments;
 
 segments segs[60];
 
 typedef enum {
-    LCD_DIGIT_DISPLAY_ORIENTATION_NORMAL = 0,
-    LCD_DIGIT_DISPLAY_ORIENTATION_INVERTED,
+    LCD_DIGIT_DISPLAY_MODE_NORMAL = 0,
+    LCD_DIGIT_DISPLAY_MODE_INVERTED,
+    LCD_DIGIT_DISPLAY_MODE_LOW_OFFSET,
 } LCDDisplayOrientation;
 
 typedef struct {
@@ -51,16 +48,20 @@ typedef struct {
 } DigitMap;
 
 static DigitMap dm[] = {
-    {&segs[46], &segs[45], LCD_DIGIT_DISPLAY_ORIENTATION_NORMAL}, // LCD_DIGIT_SPEED_TENS
-    {&segs[48], &segs[47], LCD_DIGIT_DISPLAY_ORIENTATION_NORMAL}, // LCD_DIGIT_SPEED_UNITS
-    {&segs[50], &segs[49], LCD_DIGIT_DISPLAY_ORIENTATION_NORMAL}, // LCD_DIGIT_SPEED_DECIS
-    {&segs[5], &segs[6], LCD_DIGIT_DISPLAY_ORIENTATION_INVERTED},   // LCD_DIGIT_TEMPERATURE_HUNDS
-    {&segs[3], &segs[4], LCD_DIGIT_DISPLAY_ORIENTATION_INVERTED},   // LCD_DIGIT_TEMPERATURE_TENS
-    {&segs[1], &segs[2], LCD_DIGIT_DISPLAY_ORIENTATION_INVERTED, 0x8},   // LCD_DIGIT_TEMPERATURE_UNITS
-    {&segs[59], &segs[0], LCD_DIGIT_DISPLAY_ORIENTATION_INVERTED},   // LCD_DIGIT_TIME_HOURS_TENS
-    {&segs[57], &segs[58], LCD_DIGIT_DISPLAY_ORIENTATION_INVERTED, 0x8},   // LCD_DIGIT_TIME_HOURS_UNITS
-    {&segs[55], &segs[56], LCD_DIGIT_DISPLAY_ORIENTATION_INVERTED},   // LCD_DIGIT_TIME_MINUTES_TENS
-    {&segs[53], &segs[54], LCD_DIGIT_DISPLAY_ORIENTATION_INVERTED},   // LCD_DIGIT_TIME_MINUTES_UNITS
+    {&segs[46], &segs[45], LCD_DIGIT_DISPLAY_MODE_NORMAL}, // LCD_DIGIT_SPEED_TENS
+    {&segs[48], &segs[47], LCD_DIGIT_DISPLAY_MODE_NORMAL}, // LCD_DIGIT_SPEED_UNITS
+    {&segs[50], &segs[49], LCD_DIGIT_DISPLAY_MODE_NORMAL}, // LCD_DIGIT_SPEED_DECIS
+    {&segs[5], &segs[6], LCD_DIGIT_DISPLAY_MODE_INVERTED},   // LCD_DIGIT_TEMPERATURE_HUNDS
+    {&segs[3], &segs[4], LCD_DIGIT_DISPLAY_MODE_INVERTED},   // LCD_DIGIT_TEMPERATURE_TENS
+    {&segs[1], &segs[2], LCD_DIGIT_DISPLAY_MODE_INVERTED, 0x8},   // LCD_DIGIT_TEMPERATURE_UNITS
+    {&segs[59], &segs[0], LCD_DIGIT_DISPLAY_MODE_INVERTED},   // LCD_DIGIT_TIME_HOURS_TENS
+    {&segs[57], &segs[58], LCD_DIGIT_DISPLAY_MODE_INVERTED, 0x8},   // LCD_DIGIT_TIME_HOURS_UNITS
+    {&segs[55], &segs[56], LCD_DIGIT_DISPLAY_MODE_INVERTED},   // LCD_DIGIT_TIME_MINUTES_TENS
+    {&segs[53], &segs[54], LCD_DIGIT_DISPLAY_MODE_INVERTED},   // LCD_DIGIT_TIME_MINUTES_UNITS
+    {&segs[42], &segs[43], LCD_DIGIT_DISPLAY_MODE_LOW_OFFSET},   // LCD_DIGIT_ALTITUDE_KILOS
+    {&segs[40], &segs[41], LCD_DIGIT_DISPLAY_MODE_LOW_OFFSET, 1},   // LCD_DIGIT_ALTITUDE_HUNDS
+    {&segs[38], &segs[39], LCD_DIGIT_DISPLAY_MODE_LOW_OFFSET},   // LCD_DIGIT_ALTITUDE_TENS
+    {&segs[36], &segs[37], LCD_DIGIT_DISPLAY_MODE_LOW_OFFSET},   // LCD_DIGIT_ALTITUDE_UNITS
 };
 
 void lcd_set_digit(LCDDigit d, uint8_t value) {
@@ -77,6 +78,7 @@ void lcd_set_digit(LCDDigit d, uint8_t value) {
         0x7, // 9
         0x0, // 0xa (blank)
         0x2, // 0xb (minus)
+        0xf, // 0xc (full)
     };
     uint8_t val_to_lo_inverted[] = {
         0x5, // 0
@@ -91,6 +93,7 @@ void lcd_set_digit(LCDDigit d, uint8_t value) {
         0x7, // 9
         0x0, // 0xa (blank)
         0x2, // 0xb (minus)
+        0xf, // 0xc (full)
     };
     uint8_t val_to_hi_normal[] = {
         0xf, // 0
@@ -105,6 +108,7 @@ void lcd_set_digit(LCDDigit d, uint8_t value) {
         0xd, // 9
         0x0, // 0xa (blank)
         0x0, // 0xb (minus)
+        0xf, // 0xc (full)
     };
     uint8_t val_to_hi_inverted[] = {
         0xf, // 0
@@ -119,13 +123,21 @@ void lcd_set_digit(LCDDigit d, uint8_t value) {
         0xb, // 9
         0x0, // 0xa (blank)
         0x0, // 0xb (minus)
+        0xf, // 0xc (full)
     };
-    if (dm[d].orientation == LCD_DIGIT_DISPLAY_ORIENTATION_NORMAL) {
-        dm[d].lo->s = val_to_lo_normal[value] + dm[d].extra_low_val;
-        dm[d].hi->s = val_to_hi_normal[value] + dm[d].extra_hi_val;
-    } else {
-        dm[d].lo->s = val_to_lo_inverted[value] + dm[d].extra_low_val;
-        dm[d].hi->s = val_to_hi_inverted[value] + dm[d].extra_hi_val;
+    switch (dm[d].orientation) {
+        case LCD_DIGIT_DISPLAY_MODE_NORMAL:
+            dm[d].lo->s = val_to_lo_normal[value] + dm[d].extra_low_val;
+            dm[d].hi->s = val_to_hi_normal[value] + dm[d].extra_hi_val;
+            break;
+        case LCD_DIGIT_DISPLAY_MODE_INVERTED:
+            dm[d].lo->s = val_to_lo_inverted[value] + dm[d].extra_low_val;
+            dm[d].hi->s = val_to_hi_inverted[value] + dm[d].extra_hi_val;
+            break;
+        case LCD_DIGIT_DISPLAY_MODE_LOW_OFFSET:
+            dm[d].lo->s = (val_to_lo_normal[value] << 1) + dm[d].extra_low_val;
+            dm[d].hi->s = val_to_hi_normal[value] + dm[d].extra_hi_val;
+            break;
     }
 }
 void lcd_display_refresh() {
@@ -139,6 +151,10 @@ void lcd_display_refresh() {
 
 static void lcd_wipe() {
    memset(segs, 0, sizeof(segs));
+}
+
+void lcd_full() {
+   memset(segs, 0xf0, sizeof(segs));
 }
 
 #define PORTA_ENABLED_GPIOS (GPIO_PIN_7 | GPIO_PIN_15)

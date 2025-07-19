@@ -1,10 +1,11 @@
 #include "gps.h"
+#include "systick.h"
 
 #define GPIO_POWER GPIO_PIN_8
 
 #define USART1_RDATA_ADDRESS      ((uint32_t)&USART_RDATA(USART1))
 
-uint8_t gps_buffer[512];
+uint8_t gps_buffer[256];
 uint32_t gps_buffer_len = 0;
 uint32_t gps_buffer_has_content = 0;
 
@@ -32,38 +33,10 @@ static void gps_usart_init() {
     usart_enable(USART1);
 }
 
-static void gps_dma_config() {
-    dma_parameter_struct dma_init_struct;
-
-    rcu_periph_clock_enable(RCU_DMA);
-
-    /* deinitialize DMA channel4 (USART1 rx) */
-    dma_deinit(DMA_CH4);
-    dma_init_struct.direction = DMA_PERIPHERAL_TO_MEMORY;
-    dma_init_struct.memory_addr = (uint32_t)gps_buffer;
-    dma_init_struct.memory_inc = DMA_MEMORY_INCREASE_ENABLE;
-    dma_init_struct.memory_width = DMA_MEMORY_WIDTH_8BIT;
-    dma_init_struct.number = sizeof(gps_buffer) - 1;
-    dma_init_struct.periph_addr = USART1_RDATA_ADDRESS;
-    dma_init_struct.periph_inc = DMA_PERIPH_INCREASE_DISABLE;
-    dma_init_struct.periph_width = DMA_PERIPHERAL_WIDTH_8BIT;
-    dma_init_struct.priority = DMA_PRIORITY_ULTRA_HIGH;
-    dma_init(DMA_CH4, &dma_init_struct);
-    /* configure DMA mode */
-    dma_circulation_disable(DMA_CH4);
-    /* enable DMA channel2 */
-    dma_channel_enable(DMA_CH4);
-}
-
 void gps_init() {
     gps_gpios_config();
     nvic_irq_enable(USART1_IRQn, 0);
-    //gps_dma_config();
     gps_usart_init();
-    /* wait IDLEF set and clear it */
-    //while(RESET == usart_flag_get(USART1, USART_FLAG_IDLE));
-    //usart_flag_clear(USART1, USART_FLAG_IDLE);
-    //usart_interrupt_enable(USART1,USART_INT_IDLE);
 }
 
 void gps_suspend() {
@@ -79,7 +52,7 @@ void gps_wait_for_next_frame() {
     usart_interrupt_enable(USART1,USART_INT_RBNE);
     while(!gps_buffer_has_content);
     gps_buffer[gps_buffer_len] = 0;
-    SEGGER_RTT_printf(0, "got %u bytes: %s\n", gps_buffer_len, gps_buffer);
+    //SEGGER_RTT_printf(0, "[%u] got %u bytes: %s\n", HAL_GetTick(), gps_buffer_len, gps_buffer);
     gps_buffer_has_content = 0;
     gps_buffer_len = 0;
 }
@@ -129,14 +102,6 @@ void USART1_IRQHandler(void) {
         usart_interrupt_flag_clear(USART1, USART_INT_FLAG_IDLE);
         usart_interrupt_disable(USART1,USART_INT_IDLE);
         usart_interrupt_disable(USART1,USART_INT_RBNE);
-
-        ///* number of data received */
-        //gps_buffer_len = sizeof(gps_buffer) - 1 - (dma_transfer_number_get(DMA_CH4));
         gps_buffer_has_content = 1;
-
-        ///* disable DMA and reconfigure */
-        //dma_channel_disable(DMA_CH4);
-        //dma_transfer_number_config(DMA_CH4, sizeof(gps_buffer) - 1);
-        //dma_channel_enable(DMA_CH4);
     }
 }

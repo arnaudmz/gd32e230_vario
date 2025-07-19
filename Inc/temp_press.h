@@ -7,6 +7,7 @@
 #include <string.h>
 
 void temp_press_init();
-void temp_press_go();
+void temp_press_start_adc_conv();
+void temp_press_get_values();
 extern int32_t last_temp;
 extern int32_t last_alt;

@@ -40,6 +40,7 @@ C_SOURCES =  \
 Src/main.c \
 Src/lcd.c \
 Src/gps.c \
+Src/nmea_parser.c \
 Src/temp_press.c \
 Src/gd32e23x_it.c \
 Src/systick.c \

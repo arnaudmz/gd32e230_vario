@@ -1,4 +1,6 @@
 #include "temp_press.h"
+#include "SEGGER_RTT.h"
+#include "gd32e23x.h"
 #include "gd32e23x_i2c.h"
 #include "systick.h"
 
@@ -98,12 +100,17 @@ void i2c_read_bytes(uint8_t *b, uint8_t len) {
     i2c_ack_config(I2C1, I2C_ACK_ENABLE);
 }
 
-void temp_press_go() {
-    uint8_t data[6];
-    // STEP ONE: PERFORM ADC CONVERSION
+uint32_t last_conv_ts;
+
+void temp_press_start_adc_conv() {
+    last_conv_ts = HAL_GetTick();
     i2c_send_cmd(HP293N_ADC_FULL_RES);
-    delay_1ms(140);
-    // STEP TWO CALL DATA RETRIEVAL
+}
+
+void temp_press_get_values() {
+    uint8_t data[6];
+    // Wait for data readiness
+    while ((HAL_GetTick() - last_conv_ts) < 140);
     // Gather temperature and altitude
     i2c_send_cmd(HP293N_GET_TEMP_ALT);
     // STEP THREE: GATHER DATA
