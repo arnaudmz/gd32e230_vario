@@ -1,6 +1,4 @@
 #include "lcd.h"
-#include "gd32e23x.h"
-#include <stdint.h>
 
 // Ugly bitbanging to mimic SPI comm on the right wires
 static void spi_out_single_val(uint16_t val){
@@ -171,4 +169,8 @@ void lcd_init() {
     delay_1ms(2);
     gpio_bit_reset(GPIOB, GPIO_PIN_7);
     delay_1ms(2);
+}
+
+void lcd_suspend() {
+    gpio_bit_reset(GPIOB, GPIO_PIN_5);
 }

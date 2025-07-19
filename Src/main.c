@@ -1,40 +1,30 @@
 #include <gd32e23x.h>
 #include <SEGGER_RTT.h>
 #include <stdint.h>
+#include "gd32e23x_gpio.h"
 #include "sysConfig.h"
 #include "lcd.h"
+#include "gps.h"
 #include "temp_press.h"
 
 system_t mcu;
 
-#define PORTA_ENABLED_GPIOS (GPIO_PIN_8)
-
-void gpios_config() {
-    // PA3 is configured as USART RX
-    // gpio_af_set(GPIOA, GPIO_AF_1, GPIO_PIN_3);
-    // gpio_mode_set(GPIOA, GPIO_MODE_AF, GPIO_PUPD_NONE, GPIO_PIN_3);
-    // gpio_output_options_set(GPIOA, GPIO_OTYPE_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_3);
-
-    gpio_mode_set(GPIOA, GPIO_MODE_OUTPUT, GPIO_PUPD_NONE, PORTA_ENABLED_GPIOS);
-    gpio_output_options_set(GPIOA, GPIO_OTYPE_PP, GPIO_OSPEED_50MHZ, PORTA_ENABLED_GPIOS);
-    //gpio_bit_set(GPIOA, GPIO_PIN_8);
-    //delay_1ms(10);
-}
-
-void gpio_blink(uint32_t gpio_periph, uint32_t pin, uint32_t loops) {
-    for (uint32_t i = 0; i < loops; i++) {
-        gpio_bit_reset(gpio_periph, pin);
-        delay_1ms(1);
-        gpio_bit_set(gpio_periph, pin);
-        delay_1ms(2);
-    }
+static void shutdown() {
+    pmu_wakeup_pin_enable(PMU_WAKEUP_PIN0);
+    lcd_suspend();
+    gps_suspend();
+    // rcu_periph_clock_disable(RCU_GPIOA);
+    // rcu_periph_clock_disable(RCU_GPIOB);
+    // rcu_periph_clock_disable(RCU_GPIOC);
+    // rcu_periph_clock_disable(RCU_I2C1);
+    pmu_to_standbymode();
 }
 
 int main(void) {
     /* Init periph */
     coreStart(&mcu);
     lcd_init();
-    gpios_config();
+    gps_init();
     temp_press_init();
     temp_press_go();
     int32_t alt = last_alt;
@@ -55,6 +45,12 @@ int main(void) {
         lcd_set_digit(LCD_DIGIT_TEMPERATURE_UNITS, (last_temp/100)%10);
         lcd_display_refresh();
         delay_1ms(860);
+        uint8_t p0 = gpio_input_bit_get(GPIOA, GPIO_PIN_0);
+        uint8_t p1 = gpio_input_bit_get(GPIOA, GPIO_PIN_1);
+        SEGGER_RTT_printf(0, "p0: %u, p1: %u\n", p0, p1);
+        if(p0 == SET){
+            shutdown();
+        }
     }
 }
 

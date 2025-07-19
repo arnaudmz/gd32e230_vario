@@ -25,3 +25,4 @@ typedef enum {
 void lcd_init();
 void lcd_set_digit(LCDDigit d, uint8_t value);
 void lcd_display_refresh();
+void lcd_suspend();

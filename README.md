@@ -144,9 +144,10 @@ $GAGSV,1,1,0,7*43
 ```
 ## TODO
 - [ ] Deal with negative altitudes or temperatures
-- [ ] Buttons
-- [ ] Power Consumption
-- [ ] Stop / Start
+- [ ] Display ↓ and ↑ arrows in vario
+- [~] Buttons
+- [X] Power Consumption
+- [~] Stop / Start
 - [ ] GPS Parsing
 - [ ] Flight Start/Stop
 - [ ] Battery level

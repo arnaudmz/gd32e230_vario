@@ -4,6 +4,7 @@
 */
 
 #include "gd32e23x.h"
+#include "gd32e23x_rcu.h"
 #include "systick.h"
 #include <string.h>
 
@@ -27,15 +28,16 @@ typedef struct system_s system_t;
     \param[out] none
     \retval     none
 */
-static inline void rcu_config(void)
-{
+static inline void rcu_config(void) {
     /* enable GPIO clocks */
     rcu_periph_clock_enable(RCU_GPIOA);
     rcu_periph_clock_enable(RCU_GPIOB);
     rcu_periph_clock_enable(RCU_GPIOC);
     /* enable DMA clock*/
     //rcu_periph_clock_enable(RCU_DMA);
+    //rcu_periph_clock_enable(RCU_CFGCMP);
     rcu_periph_clock_enable(RCU_I2C1);
+    rcu_periph_clock_enable(RCU_PMU);
     /* enable USART clock */
     //rcu_periph_clock_enable(RCU_USART0);
 }
@@ -46,8 +48,7 @@ static inline void rcu_config(void)
     \param[out] none
     \retval     none
 */
-static inline void nvic_config(void)
-{
+static inline void nvic_config(void) {
     /* UART_DMA_RX ISR */
     nvic_irq_enable(DMA_Channel1_2_IRQn, 1);
     /* UART_DMA_TX ISR */
