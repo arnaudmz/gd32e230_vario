@@ -72,18 +72,29 @@ static inline uint8_t convert_two_digit2number(const char *digit_char) {
 }
 
 static void parse_utc_time(gps_parser_t *gps_parser) {
-    gps_parser->gps->tim.hour = convert_two_digit2number(gps_parser->item_str + 0);
-    gps_parser->gps->tim.minute = convert_two_digit2number(gps_parser->item_str + 2);
-    gps_parser->gps->tim.second = convert_two_digit2number(gps_parser->item_str + 4);
-    if (gps_parser->item_str[6] == '.') {
-        uint16_t tmp = 0;
-        uint8_t i = 7;
+    if(gps_parser->item_str[0] > '9' || gps_parser->item_str[0] < '0') {
+        gps_parser->gps->tim.hour = 88;
+        gps_parser->gps->tim.minute = 88;
+        gps_parser->gps->tim.second = 88;
+        gps_parser->gps->tim.thousand = 888;
 
-        while (gps_parser->item_str[i]) {
-            tmp = 10 * tmp + gps_parser->item_str[i] - '0';
-            i++;
+    } else {
+        gps_parser->gps->tim.hour =
+            convert_two_digit2number(gps_parser->item_str + 0);
+        gps_parser->gps->tim.minute =
+            convert_two_digit2number(gps_parser->item_str + 2);
+        gps_parser->gps->tim.second =
+            convert_two_digit2number(gps_parser->item_str + 4);
+        if (gps_parser->item_str[6] == '.') {
+            uint16_t tmp = 0;
+            uint8_t i = 7;
+
+            while (gps_parser->item_str[i]) {
+                tmp = 10 * tmp + gps_parser->item_str[i] - '0';
+                i++;
+            }
+            gps_parser->gps->tim.thousand = tmp;
         }
-        gps_parser->gps->tim.thousand = tmp;
     }
 }
 

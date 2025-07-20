@@ -40,7 +40,9 @@ C_SOURCES =  \
 Src/lcd.c \
 Src/gps.c \
 Src/main.c \
+Src/metrics.c \
 Src/nmea_parser.c \
+Src/render.c \
 Src/system.c \
 Src/temp_press.c \
 Drivers/CMSIS/GD/GD32E23x/Source/system_gd32e23x.c \
