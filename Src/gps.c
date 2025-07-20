@@ -51,7 +51,6 @@ void gps_wait_for_next_frame() {
     usart_interrupt_enable(USART1,USART_INT_RBNE);
     while(!gps_buffer_has_content);
     gps_buffer[gps_buffer_len] = 0;
-    //SEGGER_RTT_printf(0, "[%u] got %u bytes: %s\n", HAL_GetTick(), gps_buffer_len, gps_buffer);
     gps_buffer_has_content = 0;
     gps_buffer_len = 0;
 }

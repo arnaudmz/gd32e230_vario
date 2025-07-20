@@ -9,9 +9,9 @@
 - [PA3]  → GPS RX
 - [PA4]  → ?
 - [PA5]  → TC4056-6 (STDBY)
-- [PA6]  → TC4056-8 (CE)
+- [PA6]  → TC4056-8 (CE) + ADC
 - [PA7]  → [LCD_P5] → SPI LCD MOSI
-- [PA8]  → [LCD_P3][LCD_P6]
+- [PA8]  → [LCD_P3][LCD_P6] → External Power for GPS
 - [PA9]  → ?
 - [PA10] → ?
 - [PA11] → I2C1 SCL Temperature / Pressure / Altitude
@@ -91,13 +91,19 @@ Warning : SPI is 9 bits!!!
 - 58: time hours units hi
 - 59: time hours tens low
 
-## Battery Charging
+## Battery Voltage and Charging
 ### GPIO
 - [PA5] → TC4056-6, (STDBY: 0 = charged, 1 = not charged)
 - [PB3] → TC4056-7, (CHRG: 0 = charging, 1 = not charging)
-- [PA6] → TC4056-8, (CE: 1 = enabled, 0 = disabled)
+- [PA6] → TC4056-8, (CE: 1 = enabled, 0 = disabled) → Divider for ADC
 
-TODO: GPIO for ADC for batt level
+### ADC values
+
+- 3600 mV → 2255
+- 3750 mV → 2300 (25%)
+- 3840 mV → 2363 (50%)
+- 3980 mV → 2440 (75%)
+- 4200 mV → 2585
 
 ## Buttons
 ### GPIO
@@ -119,6 +125,7 @@ Model: YTJM-CGQ16.25TP ?
 ### GPIO
 - [PA3] RX from CPU perspective: pink wire
 - [PA2] TX from CPU perspective (unused)
+- [PA8] Power Switch (0: OFF, 1: ON)
 
 ### Packet dump
 ```

@@ -23,49 +23,18 @@ typedef struct {
 
 gps_parser_t parser;
 gps_t last_raw_gps = {
-    .lat = {0.0, 0, NMEA_CARDINAL_DIR_WEST},
-    .lon = {0.0, 0, NMEA_CARDINAL_DIR_NORTH},
     .altitude = 0.0,
-    .geoid_sep = 0.0,
-    .cog = 0.0,
-    .date = { 1, 1, 2000},
-    .dop_h = 0.0,
-    .sats_in_use = 0,
     .tim = {0, 0, 0, 0},
     .valid = false,
     .speed = 0,
-    .variation = 0.0,
 };
 
 gps_t last_valid_gps = {
-    .lat = {0.0, 0, NMEA_CARDINAL_DIR_WEST},
-    .lon = {0.0, 0, NMEA_CARDINAL_DIR_NORTH},
     .altitude = 0.0,
-    .geoid_sep = 0.0,
-    .cog = 0.0,
-    .date = { 1, 1, 2000},
-    .dop_h = 0.0,
-    .sats_in_use = 0,
     .tim = {0, 0, 0, 0},
     .valid = false,
     .speed = 0,
-    .variation = 0.0,
 };
-
-uint32_t crc_errors = 0;
-uint32_t parse_errors = 0;
-uint32_t parse_successes = 0;
-uint32_t parses_complete = 0;
-uint32_t unknown_statement_errors = 0;
-
-//static void parse_lat_long(gps_parser_t *gps_parser, nmea_position_t *pos) {
-//    float ll = strtof(gps_parser->item_str, NULL);
-//    int deg = ((int) ll) / 100;
-//    double min = ll - (deg * 100);
-//
-//    pos->degrees = deg;
-//    pos->minutes = min;
-//}
 
 static inline uint8_t convert_two_digit2number(const char *digit_char) {
     return 10 * (digit_char[0] - '0') + (digit_char[1] - '0');
@@ -77,7 +46,6 @@ static void parse_utc_time(gps_parser_t *gps_parser) {
         gps_parser->gps->tim.minute = 88;
         gps_parser->gps->tim.second = 88;
         gps_parser->gps->tim.thousand = 888;
-
     } else {
         gps_parser->gps->tim.hour =
             convert_two_digit2number(gps_parser->item_str + 0);
@@ -88,7 +56,6 @@ static void parse_utc_time(gps_parser_t *gps_parser) {
         if (gps_parser->item_str[6] == '.') {
             uint16_t tmp = 0;
             uint8_t i = 7;
-
             while (gps_parser->item_str[i]) {
                 tmp = 10 * tmp + gps_parser->item_str[i] - '0';
                 i++;
@@ -98,55 +65,68 @@ static void parse_utc_time(gps_parser_t *gps_parser) {
     }
 }
 
+static int32_t parsef(const char *st, int ndigit) {
+    const char *ptr = st;
+    int32_t r = 0;
+    bool intpart = true;
+    int fpart = 0;
+    int sign = 1;
+    bool cont = true;
+    while (cont) {
+        switch (*ptr) {
+            case '0':
+            case '1':
+            case '2':
+            case '3':
+            case '4':
+            case '5':
+            case '6':
+            case '7':
+            case '8':
+            case '9':
+                r = r * 10 + (*ptr - '0');
+                if (!intpart) {
+                    fpart ++;
+                    if (fpart == ndigit) {
+                        cont = false;
+                    }
+                }
+                ptr++;
+                break;
+            case '-':
+                sign= -1;
+                ptr++;
+                break;
+            case '.':
+                intpart = false;
+                fpart = 0;
+                ptr++;
+                break;
+            default:
+                cont = false;
+                break;
+        }
+    }
+    while (fpart < ndigit) {
+        r *= 10;
+        fpart ++;
+    }
+    r *= sign;
+    return r;
+}
+
 static void parse_gga(gps_parser_t *gps_parser) {
     /* Process GGA statement */
     switch (gps_parser->item_num) {
-        case 1:                /* Process UTC time */
-            //parse_utc_time(gps_parser);
-            break;
-        case 2:                /* Latitude */
-            //parse_lat_long(gps_parser, &(gps_parser->gps->lat));
-            break;
-        case 3:                /* Latitude north(1)/south(-1) information */
-            //switch (gps_parser->item_str[0]) {
-            //    case NMEA_CARDINAL_DIR_NORTH:
-            //    case NMEA_CARDINAL_DIR_SOUTH:
-            //        gps_parser->gps->lat.cardinal = (nmea_cardinal_t) gps_parser->item_str[0];
-            //        break;
-            //    default:
-            //        gps_parser->gps->lat.cardinal = NMEA_CARDINAL_DIR_UNKNOWN;
-            //}
-            break;
-        case 4:                /* Longitude */
-           // parse_lat_long(gps_parser, &(gps_parser->gps->lon));
-            break;
-        case 5:                /* Longitude east(1)/west(-1) information */
-            //switch (gps_parser->item_str[0]) {
-            //    case NMEA_CARDINAL_DIR_EAST:
-            //    case NMEA_CARDINAL_DIR_WEST:
-            //        gps_parser->gps->lon.cardinal = (nmea_cardinal_t) gps_parser->item_str[0];
-            //        break;
-            //    default:
-            //        gps_parser->gps->lon.cardinal = NMEA_CARDINAL_DIR_UNKNOWN;
-            //}
-            break;
         case 6:                /* Fix status */
             gps_parser->gps->fix = (gps_fix_t) strtol(gps_parser->item_str, NULL, 10);
             break;
-        case 7:                /* Satellites in use */
-            //gps_parser->gps->sats_in_use = (uint8_t) strtol(gps_parser->item_str, NULL, 10);
-            break;
-        case 8:                /* HDOP */
-            //gps_parser->gps->dop_h = strtof(gps_parser->item_str, NULL);
-            break;
         case 9:                /* Altitude */
-            //gps_parser->gps->altitude = strtof(gps_parser->item_str, NULL);
-            gps_parser->gps->altitude = strtol(gps_parser->item_str, NULL, 10);
-            break;
-        case 11:               /* Altitude above ellipsoid */
-            //gps_parser->gps->geoid_sep = strtof(gps_parser->item_str, NULL);
+            //gps_parser->gps->altitude = atof(gps_parser->item_str);
+            gps_parser->gps->altitude = parsef(gps_parser->item_str, 1);
             break;
         default:
+            // All other fields are simply ignored
             break;
     }
 }
@@ -160,48 +140,12 @@ static void parse_rmc(gps_parser_t *gps_parser) {
         case 2:                /* Process valid status */
             gps_parser->gps->valid = (gps_parser->item_str[0] == 'A');
             break;
-        case 3:                /* Latitude */
-            //parse_lat_long(gps_parser, &(gps_parser->gps->lat));
-            break;
-        case 4:                /* Latitude north(1)/south(-1) information */
-            //switch (gps_parser->item_str[0]) {
-            //    case NMEA_CARDINAL_DIR_NORTH:
-            //    case NMEA_CARDINAL_DIR_SOUTH:
-            //        gps_parser->gps->lat.cardinal = (nmea_cardinal_t) gps_parser->item_str[0];
-            //        break;
-            //    default:
-            //        gps_parser->gps->lat.cardinal = NMEA_CARDINAL_DIR_UNKNOWN;
-            //}
-            break;
-        case 5:                /* Longitude */
-            //parse_lat_long(gps_parser, &(gps_parser->gps->lon));
-            break;
-        case 6:                /* Longitude east(1)/west(-1) information */
-            //switch (gps_parser->item_str[0]) {
-            //    case NMEA_CARDINAL_DIR_EAST:
-            //    case NMEA_CARDINAL_DIR_WEST:
-            //        gps_parser->gps->lon.cardinal = (nmea_cardinal_t) gps_parser->item_str[0];
-            //        break;
-            //    default:
-            //        gps_parser->gps->lon.cardinal = NMEA_CARDINAL_DIR_UNKNOWN;
-            //}
-            break;
         case 7:                /* Process ground speed in unit km/h */
             //gps_parser->gps->speed = strtof(gps_parser->item_str, NULL) * 1.852;
-            gps_parser->gps->speed = strtol(gps_parser->item_str, NULL, 10) * 1.852;
-            break;
-        case 8:                /* Process true course over ground */
-            //gps_parser->gps->cog = strtof(gps_parser->item_str, NULL);
-            break;
-        case 9:                /* Process date */
-            //gps_parser->gps->date.day = convert_two_digit2number(gps_parser->item_str + 0);
-            //gps_parser->gps->date.month = convert_two_digit2number(gps_parser->item_str + 2);
-            //gps_parser->gps->date.year = convert_two_digit2number(gps_parser->item_str + 4);
-            break;
-        case 10:               /* Process magnetic variation */
-            //gps_parser->gps->variation = strtof(gps_parser->item_str, NULL);
+            gps_parser->gps->speed = parsef(gps_parser->item_str, 1) * 1.852;
             break;
         default:
+            // All other fields are simply ignored
             break;
     }
 }
@@ -226,7 +170,6 @@ static int parse_item(gps_parser_t *gps_parser) {
     } else if (gps_parser->cur_statement == STATEMENT_RMC) {
         parse_rmc(gps_parser);
     } else {
-        parse_errors++;
         return 1;
     }
     return 0;
@@ -278,11 +221,9 @@ void nmea_parser_decode() {
                 switch (gps_parser->cur_statement) {
                     case STATEMENT_GGA:
                         gps_parser->parsed_statement |= 1 << STATEMENT_GGA;
-                        parse_successes++;
                         break;
                     case STATEMENT_RMC:
                         gps_parser->parsed_statement |= 1 << STATEMENT_RMC;
-                        parse_successes++;
                         break;
                     default:
                         break;
@@ -291,13 +232,7 @@ void nmea_parser_decode() {
                 if (((gps_parser->parsed_statement) & gps_parser->all_statements) ==
                     gps_parser->all_statements) {
                     gps_parser->parsed_statement = 0;
-                    parses_complete++;
                 }
-            } else {
-                crc_errors++;
-            }
-            if (gps_parser->cur_statement == STATEMENT_UNKNOWN) {
-                unknown_statement_errors++;
             }
         } else {
             /* Other non-space character */
@@ -324,11 +259,4 @@ void nmea_parser_init(const char *uart_buffer) {
     gps_parser->all_statements |= (1 << STATEMENT_GGA);
     gps_parser->all_statements |= (1 << STATEMENT_RMC);
     gps_parser->all_statements &= 0xFE;
-}
-
-bool nmea_parser_is_record_valid(char lat_cardinal, char lon_cardinal) {
-    return ((nmea_cardinal_t) lat_cardinal == NMEA_CARDINAL_DIR_NORTH
-            || (nmea_cardinal_t) lat_cardinal == NMEA_CARDINAL_DIR_SOUTH)
-        && ((nmea_cardinal_t) lon_cardinal == NMEA_CARDINAL_DIR_WEST
-            || (nmea_cardinal_t) lon_cardinal == NMEA_CARDINAL_DIR_EAST);
 }

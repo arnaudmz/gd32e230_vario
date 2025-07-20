@@ -1,10 +1,20 @@
 #pragma once
 
-#include "temp_press.h"
+#include "adc.h"
+#include "nmea_parser.h"
 #include "utils.h"
 
-void metrics_init();
-void metrics_update();
+typedef struct {
+    BatLevel bat_level;
+    int32_t *sensor_last_alt;
+    int32_t *sensor_last_temp;
+    gps_t *gps_last_raw;
+    gps_t *gps_last_valid;
+    int32_t alt;
+    int32_t delta_alt;
+} Metric;
 
-extern int32_t alt;
-extern int32_t delta_alt;
+extern Metric metric;
+
+void metrics_init(int32_t *last_alt, int32_t *last_temp, gps_t *last_raw, gps_t *last_valid);
+void metrics_update();
