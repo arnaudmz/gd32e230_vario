@@ -1,5 +1,4 @@
 #include "gps.h"
-#include "systick.h"
 
 #define GPIO_POWER GPIO_PIN_8
 

@@ -1,8 +1,4 @@
 #include "temp_press.h"
-#include "SEGGER_RTT.h"
-#include "gd32e23x.h"
-#include "gd32e23x_i2c.h"
-#include "systick.h"
 
 #define I2C1_SLAVE_ADDRESS (0x76 << 1)
 #define HP293N_ADC_FULL_RES 0b01000000

@@ -35,7 +35,6 @@ OF SUCH DAMAGE.
 #ifndef GD32E23X_LIBOPT_H
 #define GD32E23X_LIBOPT_H
 
-#define ARRAY_SIZE(arr_name)      (uint32_t)(sizeof(arr_name) / sizeof(*(arr_name)))
 
 #include "gd32e23x_adc.h"
 #include "gd32e23x_crc.h"

@@ -1,10 +1,6 @@
 #pragma once
 
-#include <gd32e23x.h>
-#include <systick.h>
-#include <SEGGER_RTT.h>
-#include <stdint.h>
-#include <string.h>
+#include "utils.h"
 
 #define LCD_CHAR_BLANK 0xa
 #define LCD_CHAR_MINUS 0xb

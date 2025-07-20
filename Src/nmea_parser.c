@@ -6,12 +6,6 @@
  */
 #include "nmea_parser.h"
 
-#include <stdint.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-#include <math.h>
-
 #define NMEA_MAX_STATEMENT_ITEM_LENGTH (16)
 
 typedef struct {

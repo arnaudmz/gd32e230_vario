@@ -37,13 +37,12 @@ BUILD_DIR = build
 ######################################
 # C sources
 C_SOURCES =  \
-Src/main.c \
 Src/lcd.c \
 Src/gps.c \
+Src/main.c \
 Src/nmea_parser.c \
+Src/system.c \
 Src/temp_press.c \
-Src/gd32e23x_it.c \
-Src/systick.c \
 Drivers/CMSIS/GD/GD32E23x/Source/system_gd32e23x.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_adc.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_dbg.c \

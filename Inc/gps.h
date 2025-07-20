@@ -1,12 +1,7 @@
 
 #pragma once
 
-#include <gd32e23x.h>
-#include "gd32e23x_usart.h"
-#include <systick.h>
-#include <SEGGER_RTT.h>
-#include <stdint.h>
-#include <string.h>
+#include "utils.h"
 
 void gps_init();
 void gps_suspend();

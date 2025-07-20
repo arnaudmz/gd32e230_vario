@@ -7,8 +7,7 @@
 
 #pragma once
 
-#include <stdint.h>
-#include <stdbool.h>
+#include "utils.h"
 
 typedef enum {
     GPS_FIX_INVALID,            /*!< Not fixed */

@@ -1,7 +1,5 @@
-#include <gd32e23x.h>
-#include <SEGGER_RTT.h>
-#include <stdint.h>
-#include "sysConfig.h"
+#include "system.h"
+#include "utils.h"
 #include "lcd.h"
 #include "gps.h"
 #include "nmea_parser.h"
@@ -16,7 +14,7 @@ static void shutdown() {
 
 int main(void) {
     /* Init periph */
-    coreStart();
+    system_init();
     nmea_parser_init((const char *) gps_buffer);
     lcd_init();
     gps_init();
@@ -47,13 +45,7 @@ int main(void) {
         lcd_set_digit(LCD_DIGIT_ALTITUDE_HUNDS, last_raw_gps.altitude > 100 ? (last_raw_gps.altitude%1000)/100: LCD_CHAR_BLANK);
         lcd_set_digit(LCD_DIGIT_ALTITUDE_TENS, last_raw_gps.altitude > 10 ? (last_raw_gps.altitude%100)/10: LCD_CHAR_BLANK);
         lcd_set_digit(LCD_DIGIT_ALTITUDE_UNITS, last_raw_gps.altitude%10);
+        segs[44].s = 0x8;
         lcd_display_refresh();
     }
-}
-
-//
-// 1ms tick ISR
-//
-void SysTick_Handler(void) {
-    delay_decrement();
 }

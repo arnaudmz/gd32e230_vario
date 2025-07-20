@@ -74,6 +74,7 @@ Warning : SPI is 9 bits!!!
 - 0: time hours tens hi
 - 1: temperature units low + °C indicator
 - 2: temperature units hi
+- 44: lines + units of 5th number fields
 - 45: speed tens hi
 - 46: speed tens low
 - 47: speed units hi
