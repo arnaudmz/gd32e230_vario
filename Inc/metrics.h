@@ -12,6 +12,7 @@ typedef struct {
     gps_t *gps_last_valid;
     int32_t alt;
     int32_t delta_alt;
+    uint32_t flight_duration_in_minutes;
 } Metric;
 
 extern Metric metric;

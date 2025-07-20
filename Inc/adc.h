@@ -10,4 +10,5 @@ typedef enum {
 } BatLevel;
 
 void adc_init();
+void adc_suspend();
 BatLevel adc_compute();

@@ -34,6 +34,11 @@ void adc_init() {
     adc_calibration_enable();
 }
 
+void adc_suspend() {
+    adc_disable();
+    rcu_periph_clock_disable(RCU_ADC);
+}
+
 BatLevel adc_compute() {
     adc_software_trigger_enable(ADC_REGULAR_CHANNEL);
     adc_flag_clear(ADC_FLAG_EOC);

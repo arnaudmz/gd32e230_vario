@@ -65,6 +65,10 @@ static DigitMap dm[] = {
     {&segs[30], &segs[29], LCD_DIGIT_DISPLAY_MODE_INVERTED | LCD_DIGIT_DISPLAY_MODE_LOW_OFFSET},   // LCD_DIGIT_SPEED_TENS
     {&segs[32], &segs[31], LCD_DIGIT_DISPLAY_MODE_INVERTED | LCD_DIGIT_DISPLAY_MODE_LOW_OFFSET, 0x1},   // LCD_DIGIT_SPEED_UNITS
     {&segs[34], &segs[33], LCD_DIGIT_DISPLAY_MODE_INVERTED | LCD_DIGIT_DISPLAY_MODE_LOW_OFFSET},   // LCD_DIGIT_SPEED_DECIS
+    {&segs[10], &segs[9], LCD_DIGIT_DISPLAY_MODE_NORMAL}, // LCD_DIGIT_FLIGHT_DURATION_HOUR_TENS
+    {&segs[12], &segs[11], LCD_DIGIT_DISPLAY_MODE_NORMAL, 0x8}, // LCD_DIGIT_FLIGHT_DURATION_HOUR_UNITS
+    {&segs[14], &segs[13], LCD_DIGIT_DISPLAY_MODE_NORMAL}, // LCD_DIGIT_FLIGHT_DURATION_MINUTE_TENS
+    {&segs[16], &segs[15], LCD_DIGIT_DISPLAY_MODE_NORMAL}, // LCD_DIGIT_FLIGHT_DURATION_MINUTE_UNITS
 };
 
 void lcd_set_digit(LCDDigit d, uint8_t value) {
@@ -128,35 +132,19 @@ void lcd_set_digit(LCDDigit d, uint8_t value) {
         0x0, // 0xb (minus)
         0xf, // 0xc (full)
     };
-    //switch (dm[d].mode) {
-    //    case LCD_DIGIT_DISPLAY_MODE_NORMAL:
-    //        dm[d].lo->s = val_to_lo_normal[value] + dm[d].extra_low_val;
-    //        dm[d].hi->s = val_to_hi_normal[value] + dm[d].extra_hi_val;
-    //        break;
-    //    case LCD_DIGIT_DISPLAY_MODE_INVERTED:
-    //        dm[d].lo->s = val_to_lo_inverted[value] + dm[d].extra_low_val;
-    //        dm[d].hi->s = val_to_hi_inverted[value] + dm[d].extra_hi_val;
-    //        break;
-    //    case LCD_DIGIT_DISPLAY_MODE_LOW_OFFSET:
-    //        dm[d].lo->s = (val_to_lo_normal[value] << 1) + dm[d].extra_low_val;
-    //        dm[d].hi->s = val_to_hi_normal[value] + dm[d].extra_hi_val;
-    //        break;
-    //}
+    uint8_t lv = (value != LCD_CHAR_BLANK ? dm[d].extra_low_val: 0);
     if(dm[d].mode & LCD_DIGIT_DISPLAY_MODE_INVERTED) {
-        if(dm[d].mode & LCD_DIGIT_DISPLAY_MODE_LOW_OFFSET) {
-            dm[d].lo->s = (val_to_lo_inverted[value] << 1) + dm[d].extra_low_val;
-        } else {
-            dm[d].lo->s = val_to_lo_inverted[value] + dm[d].extra_low_val;
-        }
-        dm[d].hi->s = val_to_hi_inverted[value] + dm[d].extra_hi_val;
+        dm[d].lo->s = val_to_lo_inverted[value];
+        dm[d].hi->s = val_to_hi_inverted[value];
     } else {
-        if(dm[d].mode & LCD_DIGIT_DISPLAY_MODE_LOW_OFFSET) {
-            dm[d].lo->s = (val_to_lo_normal[value] << 1) + dm[d].extra_low_val;
-        } else {
-            dm[d].lo->s = val_to_lo_normal[value] + dm[d].extra_low_val;
-        }
-        dm[d].hi->s = val_to_hi_normal[value] + dm[d].extra_hi_val;
+        dm[d].lo->s = val_to_lo_normal[value];
+        dm[d].hi->s = val_to_hi_normal[value];
     }
+    if(dm[d].mode & LCD_DIGIT_DISPLAY_MODE_LOW_OFFSET) {
+        dm[d].lo->s <<= 1;
+    }
+    dm[d].lo->s += (value != LCD_CHAR_BLANK ? dm[d].extra_low_val: 0);
+    dm[d].hi->s += (value != LCD_CHAR_BLANK ? dm[d].extra_hi_val: 0);
 }
 void lcd_display_refresh() {
     spi_out_single_val(0xb0);

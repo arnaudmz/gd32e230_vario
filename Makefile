@@ -38,6 +38,7 @@ BUILD_DIR = build
 # C sources
 C_SOURCES =  \
 Src/adc.c \
+Src/buttons.c \
 Src/lcd.c \
 Src/gps.c \
 Src/main.c \

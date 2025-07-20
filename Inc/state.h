@@ -12,6 +12,7 @@ typedef enum {
 
 typedef struct {
     FlightState flight_state;
+    uint32_t flight_start_ts;
 } State;
 
 extern State state;

@@ -1,4 +1,5 @@
 #include "adc.h"
+#include "buttons.h"
 #include "gps.h"
 #include "lcd.h"
 #include "metrics.h"
@@ -12,12 +13,14 @@ static void shutdown() {
     pmu_wakeup_pin_enable(PMU_WAKEUP_PIN0);
     lcd_suspend();
     gps_suspend();
+    adc_suspend();
     pmu_to_standbymode();
 }
 
 int main(void) {
     /* Init periph */
     system_init();
+    buttons_init();
     nmea_parser_init((const char *) gps_buffer);
     lcd_init();
     gps_init();
@@ -35,6 +38,10 @@ int main(void) {
         metrics_update();
         metric.bat_level = adc_compute();
         //SEGGER_RTT_printf(0, "bat: %d\n", metric.bat_level);
+        ButtonEvent e = buttons_get_event();
+        if (e == BUTTON_EVENT_LONG_LEFT) {
+            shutdown();
+        }
         state_compute();
         render_compute_display();
         lcd_display_refresh();

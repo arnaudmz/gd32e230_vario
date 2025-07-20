@@ -48,3 +48,4 @@ extern gps_t last_valid_gps;
 
 void nmea_parser_init(const char *uart_buffer);
 void nmea_parser_decode();
+uint32_t nmea_gps_to_ts_ms(gps_t *g);

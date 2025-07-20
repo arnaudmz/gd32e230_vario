@@ -11,7 +11,7 @@
 - [PA5]  → TC4056-6 (STDBY)
 - [PA6]  → TC4056-8 (CE) + ADC
 - [PA7]  → [LCD_P5] → SPI LCD MOSI
-- [PA8]  → [LCD_P3][LCD_P6] → External Power for GPS
+- [PA8]  → External Power Switch for GPS
 - [PA9]  → ?
 - [PA10] → ?
 - [PA11] → I2C1 SCL Temperature / Pressure / Altitude
@@ -26,7 +26,7 @@
 - [PB4]  → TILT sensor
 - [PB5]  → [LCD_P12] → LCD ON/OFF
 - [PB6]  →
-- [PB7]  → LCD Backlight (after LCD is ON)
+- [PB7]  → [LCD P11] → LCD Backlight (after LCD is ON)
 
 ## SWD
 ### GPIO (don't use!!)
@@ -74,6 +74,14 @@ Warning : SPI is 9 bits!!!
 - 0: time hours tens hi
 - 1: temperature units low + °C indicator
 - 2: temperature units hi
+- 9: flight duration hour tens hi
+- 10: flight duration hour tens lo
+- 11: flight duration hour units hi
+- 12: flight duration hour units lo + :
+- 13: flight duration minute tens hi
+- 14: flight duration minute tens lo
+- 15: flight duration minute units hi
+- 16: flight duration minute units lo
 - 44: lines + units of 5th number fields
 - 45: speed tens hi
 - 46: speed tens low
@@ -151,13 +159,13 @@ $GAGSV,1,1,0,7*43
 ```
 ## TODO
 - [ ] Deal with negative altitudes or temperatures
-- [ ] Display ↓ and ↑ arrows in vario
+- [X] Display ↓ and ↑ arrows in vario
 - [~] Buttons
 - [X] Power Consumption
 - [~] Stop / Start
 - [~] USART handling
-- [→] GPS Parsing
-- [ ] Flight Start/Stop
-- [ ] Battery level
+- [X] GPS Parsing
+- [~] Flight Start/Stop
+- [~] Battery level
 - [ ] Charging mode
 - [ ] Tilt?

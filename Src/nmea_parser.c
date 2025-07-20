@@ -5,6 +5,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 #include "nmea_parser.h"
+#include "system.h"
 
 #define NMEA_MAX_STATEMENT_ITEM_LENGTH (16)
 
@@ -259,4 +260,16 @@ void nmea_parser_init(const char *uart_buffer) {
     gps_parser->all_statements |= (1 << STATEMENT_GGA);
     gps_parser->all_statements |= (1 << STATEMENT_RMC);
     gps_parser->all_statements &= 0xFE;
+}
+
+uint32_t nmea_gps_to_ts_ms(gps_t * g) {
+    static uint32_t last_valid_gps_ts = 0;
+    static uint32_t last_valid_sys_ts = 0;
+    uint32_t now = HAL_GetTick();
+    if (!g->valid || g->fix == GPS_FIX_INVALID) {
+        return last_valid_gps_ts + (now - last_valid_sys_ts);
+    }
+    last_valid_gps_ts = ((g->tim.hour * 60 + g->tim.minute) * 60 + g->tim.second) * 1000 + g->tim.thousand;
+    last_valid_sys_ts = now;
+    return last_valid_gps_ts;
 }
