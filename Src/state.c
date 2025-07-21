@@ -1,10 +1,4 @@
 #include "state.h"
-#include "SEGGER_RTT.h"
-#include "buttons.h"
-#include "metrics.h"
-#include "nmea_parser.h"
-#include "system.h"
-#include <stdint.h>
 
 State state = {
     .run_mode = RUN_MODE_STARTUP,
@@ -49,7 +43,7 @@ void state_compute(ButtonEvent e) {
                     }
                     break;
                 case FLIGHT_STATE_GROUNDED:
-                    if (metric.gps_last_valid->speed > 10) {
+                    if (metric.gps_last_valid->speed >= 100) {
                         state_start_flying();
                     }
                     break;

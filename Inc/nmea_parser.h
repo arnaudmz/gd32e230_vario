@@ -35,7 +35,7 @@ typedef enum {
 } nmea_statement_t;
 
 typedef struct {
-    int32_t altitude;           /*!< Altitude (meters*10) */
+    int32_t altitude;           /*!< Altitude (meters) */
     gps_fix_t fix;              /*!< Fix status */
     gps_fix_mode_t fix_mode;    /*!< Fix Mode status */
     gps_time_t tim;             /*!< time in UTC */

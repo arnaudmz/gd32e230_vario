@@ -1,9 +1,6 @@
 #include "render.h"
-#include "lcd.h"
+#include "SEGGER_RTT.h"
 #include "metrics.h"
-#include "nmea_parser.h"
-#include "state.h"
-#include "system.h"
 
 static uint32_t last_blink_ts = 0;
 bool blink = false;
@@ -17,7 +14,8 @@ static void render_normal_display() {
     segs[51].s = metric.delta_alt < 0 ? LCD_CHAR_DOWN_ARROW : LCD_CHAR_UP_ARROW;
     lcd_set_digit(LCD_DIGIT_VARIO_UNITS, abs(metric.delta_alt / 10));
     lcd_set_digit(LCD_DIGIT_VARIO_DECIS, abs(metric.delta_alt % 10));
-    lcd_set_digit(LCD_DIGIT_TEMPERATURE_TENS, *(metric.sensor_last_temp) / 1000);
+    lcd_set_digit(LCD_DIGIT_TEMPERATURE_TENS,
+                  *(metric.sensor_last_temp) / 1000);
     lcd_set_digit(LCD_DIGIT_TEMPERATURE_UNITS, (*(metric.sensor_last_temp) / 100) % 10);
     lcd_set_digit(LCD_DIGIT_TIME_HOURS_TENS,
                   ((metric.gps_last_raw->tim.hour + 2) % 24) / 10);
@@ -26,17 +24,21 @@ static void render_normal_display() {
     if(blink) {
         segs[57].s &= 0x7;
     }
-    lcd_set_digit(LCD_DIGIT_TIME_MINUTES_TENS, metric.gps_last_raw->tim.minute / 10);
-    lcd_set_digit(LCD_DIGIT_TIME_MINUTES_UNITS, metric.gps_last_raw->tim.minute % 10);
-    lcd_set_digit(LCD_DIGIT_ALTITUDE_KILOS, metric.gps_last_raw->altitude > 1000
-                                                ? metric.gps_last_raw->altitude / 1000
-                                                : LCD_CHAR_BLANK);
+    lcd_set_digit(LCD_DIGIT_TIME_MINUTES_TENS,
+                  metric.gps_last_raw->tim.minute / 10);
+    lcd_set_digit(LCD_DIGIT_TIME_MINUTES_UNITS,
+                  metric.gps_last_raw->tim.minute % 10);
+    //SEGGER_RTT_printf(0, "Alt: %u\n", metric.gps_last_raw->altitude);
+    lcd_set_digit(LCD_DIGIT_ALTITUDE_KILOS,
+                  metric.gps_last_raw->altitude >= 1000
+                      ? (metric.gps_last_raw->altitude % 10000) / 1000
+                      : LCD_CHAR_BLANK);
     lcd_set_digit(LCD_DIGIT_ALTITUDE_HUNDS,
-                  metric.gps_last_raw->altitude > 100
+                  metric.gps_last_raw->altitude >= 100
                       ? (metric.gps_last_raw->altitude % 1000) / 100
                       : LCD_CHAR_BLANK);
     lcd_set_digit(LCD_DIGIT_ALTITUDE_TENS,
-                  metric.gps_last_raw->altitude > 10
+                  metric.gps_last_raw->altitude >= 10
                       ? (metric.gps_last_raw->altitude % 100) / 10
                       : LCD_CHAR_BLANK);
     lcd_set_digit(LCD_DIGIT_ALTITUDE_UNITS, metric.gps_last_raw->altitude % 10);
@@ -44,18 +46,19 @@ static void render_normal_display() {
     segs[44].s = LCD_CHAR_SEPARATION_LINES;
     // show speed units
     segs[35].s = LCD_CHAR_SPEED_UNITS_HKM;
-    // segs[34].s = 0x4;
-    lcd_set_digit(LCD_DIGIT_SPEED_HUNDS, metric.gps_last_raw->speed > 1000
-                                             ? metric.gps_last_raw->speed / 1000
-                                             : LCD_CHAR_BLANK);
-    lcd_set_digit(LCD_DIGIT_SPEED_TENS, metric.gps_last_raw->speed > 100
-                                            ? (metric.gps_last_raw->speed % 1000) / 100
-                                            : LCD_CHAR_BLANK);
+    lcd_set_digit(LCD_DIGIT_SPEED_HUNDS,
+                  metric.gps_last_raw->speed >= 1000
+                      ? (metric.gps_last_raw->speed % 1000) / 1000
+                      : LCD_CHAR_BLANK);
+    lcd_set_digit(LCD_DIGIT_SPEED_TENS,
+                  metric.gps_last_raw->speed >= 100
+                      ? (metric.gps_last_raw->speed % 1000) / 100
+                      : LCD_CHAR_BLANK);
     lcd_set_digit(LCD_DIGIT_SPEED_UNITS,
                   (metric.gps_last_raw->speed % 100) / 10);
     lcd_set_digit(LCD_DIGIT_SPEED_DECIS, metric.gps_last_raw->speed % 10);
     uint8_t bc = 0;
-    switch (metric.bat_level) {
+    switch (metric.bat_status->bat_level) {
         case BAT_LEVEL_0_25:
             bc = blink ? 0x1: 0;
             break;

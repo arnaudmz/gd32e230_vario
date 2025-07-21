@@ -1,11 +1,11 @@
 #pragma once
 
-#include "adc.h"
+#include "battery.h"
 #include "nmea_parser.h"
 #include "utils.h"
 
 typedef struct {
-    BatLevel bat_level;
+    BatStatus *bat_status;
     int32_t *sensor_last_alt;
     int32_t *sensor_last_temp;
     gps_t *gps_last_raw;

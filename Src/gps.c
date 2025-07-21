@@ -1,5 +1,4 @@
 #include "gps.h"
-#include "gd32e23x_usart.h"
 
 #define GPIO_POWER GPIO_PIN_8
 

@@ -132,7 +132,9 @@ void lcd_set_digit(LCDDigit d, uint8_t value) {
         0x0, // 0xb (minus)
         0xf, // 0xc (full)
     };
-    uint8_t lv = (value != LCD_CHAR_BLANK ? dm[d].extra_low_val: 0);
+    if(value > sizeof(val_to_lo_normal)) {
+        value = 0xb;
+    }
     if(dm[d].mode & LCD_DIGIT_DISPLAY_MODE_INVERTED) {
         dm[d].lo->s = val_to_lo_inverted[value];
         dm[d].hi->s = val_to_hi_inverted[value];

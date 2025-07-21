@@ -1,4 +1,4 @@
-#include "adc.h"
+#include "battery.h"
 #include "buttons.h"
 #include "gps.h"
 #include "lcd.h"
@@ -10,15 +10,17 @@
 #include "temp_press.h"
 
 static void shutdown() {
+    // Actual shutdown drains 28-30 uA, which is somehow OK but could be improved
+    // TODO: look for device/GPIO reconfig to reduce consumption
     lcd_suspend();
     gps_suspend();
-    //adc_suspend();
+    battery_suspend();
     pmu_wakeup_pin_enable(PMU_WAKEUP_PIN0);
     pmu_to_standbymode();
 }
 
 int main(void) {
-    /* Init periph */
+    BatStatus *bs;
     system_init();
     buttons_init();
     lcd_init();
@@ -32,7 +34,7 @@ int main(void) {
                 nmea_parser_init((const char *) gps_buffer);
                 gps_start();
                 temp_press_init();
-                adc_init();
+                battery_init();
                 temp_press_start_adc_conv();
                 temp_press_get_values();
                 metrics_init(&last_alt, &last_temp, &last_raw_gps,
@@ -44,7 +46,8 @@ int main(void) {
                 nmea_parser_decode();
                 temp_press_get_values();
                 metrics_update();
-                metric.bat_level = adc_compute();
+                bs = battery_compute();
+                metric.bat_status = bs;
                 break;
             default:
                 break;

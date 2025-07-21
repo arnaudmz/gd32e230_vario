@@ -5,7 +5,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 #include "nmea_parser.h"
-#include "system.h"
 
 #define NMEA_MAX_STATEMENT_ITEM_LENGTH (16)
 
@@ -124,7 +123,7 @@ static void parse_gga(gps_parser_t *gps_parser) {
             break;
         case 9:                /* Altitude */
             //gps_parser->gps->altitude = atof(gps_parser->item_str);
-            gps_parser->gps->altitude = parsef(gps_parser->item_str, 1);
+            gps_parser->gps->altitude = strtol(gps_parser->item_str, NULL, 10);
             break;
         default:
             // All other fields are simply ignored
@@ -155,13 +154,16 @@ static int parse_item(gps_parser_t *gps_parser) {
     /* start of a statement */
     if (gps_parser->item_num == 0 && gps_parser->item_str[0] == '$') {
         //if (strstr(gps_parser->item_str, "GGA")) {
-        if (gps_parser->item_str[3] == 'G' && gps_parser->item_str[4] == 'G' && gps_parser->item_str[5] == 'A') {
-            gps_parser->cur_statement = STATEMENT_GGA;
-        //} else if (strstr(gps_parser->item_str, "RMC")) {
-        } else if (gps_parser->item_str[3] == 'R' && gps_parser->item_str[4] == 'M' && gps_parser->item_str[5] == 'C') {
-            gps_parser->cur_statement = STATEMENT_RMC;
+        if (gps_parser->item_str[3] == 'G' && gps_parser->item_str[4] == 'G' &&
+            gps_parser->item_str[5] == 'A') {
+          gps_parser->cur_statement = STATEMENT_GGA;
+          //} else if (strstr(gps_parser->item_str, "RMC")) {
+        } else if (gps_parser->item_str[3] == 'R' &&
+                   gps_parser->item_str[4] == 'M' &&
+                   gps_parser->item_str[5] == 'C') {
+          gps_parser->cur_statement = STATEMENT_RMC;
         } else {
-            gps_parser->cur_statement = STATEMENT_UNKNOWN;
+          gps_parser->cur_statement = STATEMENT_UNKNOWN;
         }
         return 0;
     }
@@ -249,6 +251,9 @@ void nmea_parser_decode() {
         }
         /* Process next character */
         d++;
+    }
+    if (last_raw_gps.fix > GPS_FIX_INVALID) {
+        memcpy(&last_valid_gps, &last_raw_gps, sizeof(gps_t));
     }
 }
 
