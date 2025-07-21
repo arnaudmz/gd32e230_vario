@@ -1,4 +1,5 @@
 #include "gps.h"
+#include "gd32e23x_usart.h"
 
 #define GPIO_POWER GPIO_PIN_8
 
@@ -18,7 +19,7 @@ static void gps_gpios_config() {
     gpio_output_options_set(GPIOA, GPIO_OTYPE_PP, GPIO_OSPEED_50MHZ, GPIO_POWER);
 
     // Enable external power to switch the GPS on
-    gpio_bit_set(GPIOA, GPIO_POWER);
+    gpio_bit_reset(GPIOA, GPIO_POWER);
 }
 
 static void gps_usart_init() {
@@ -34,11 +35,17 @@ static void gps_usart_init() {
 
 void gps_init() {
     gps_gpios_config();
+}
+
+void gps_start() {
     nvic_irq_enable(USART1_IRQn, 0);
     gps_usart_init();
+    // Enable external power to switch the GPS on
+    gpio_bit_set(GPIOA, GPIO_POWER);
 }
 
 void gps_suspend() {
+    usart_disable(USART1);
     gpio_bit_reset(GPIOA, GPIO_PIN_8);
 }
 

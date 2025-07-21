@@ -3,10 +3,11 @@
 #include "metrics.h"
 #include "nmea_parser.h"
 #include "state.h"
+#include "system.h"
 
 static uint32_t last_blink_ts = 0;
 bool blink = false;
-void render_compute_display() {
+static void render_normal_display() {
     if ((HAL_GetTick() - last_blink_ts) > 500) {
         blink = !blink;
         last_blink_ts = HAL_GetTick();
@@ -112,6 +113,26 @@ void render_compute_display() {
             break;
         default:
             segs[5].s = 0x0;
+            break;
+    }
+}
+
+static void render_startup_display() {
+    int8_t seconds = 3 - (HAL_GetTick() / 1000);
+    if (seconds >= 0) {
+        lcd_set_digit(LCD_DIGIT_VARIO_UNITS, seconds);
+    }
+}
+
+void render_compute_display() {
+    switch (state.run_mode) {
+        case RUN_MODE_STARTUP:
+            render_startup_display();
+            break;
+        case RUN_MODE_RUNNING:
+            render_normal_display();
+            break;
+        default:
             break;
     }
 }

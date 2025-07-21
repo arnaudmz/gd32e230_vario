@@ -162,10 +162,12 @@ $GAGSV,1,1,0,7*43
 - [X] Display ↓ and ↑ arrows in vario
 - [~] Buttons
 - [X] Power Consumption
-- [~] Stop / Start
+- [X] Stop / Start
 - [~] USART handling
 - [X] GPS Parsing
 - [~] Flight Start/Stop
-- [~] Battery level
+- [X] Battery level
+- [X] Graceful Startup
+- [ ] Power consumption in runtime (40 mA!)
 - [ ] Charging mode
 - [ ] Tilt?

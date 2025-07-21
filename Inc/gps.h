@@ -4,6 +4,7 @@
 #include "utils.h"
 
 void gps_init();
+void gps_start();
 void gps_suspend();
 void gps_wait_for_next_frame();
 
