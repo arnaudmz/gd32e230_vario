@@ -36,6 +36,8 @@ void battery_init() {
     delay_1ms(1U);
     /* ADC calibration and reset calibration */
     adc_calibration_enable();
+    gpio_mode_set(CHRG_GPIO_PORT, GPIO_MODE_INPUT, GPIO_PUPD_PULLUP, CHRG_GPIO_PIN);
+    gpio_mode_set(CHRG_STANDBY_GPIO_PORT, GPIO_MODE_INPUT, GPIO_PUPD_PULLUP, CHRG_STANDBY_GPIO_PIN);
 }
 
 void battery_suspend() {
