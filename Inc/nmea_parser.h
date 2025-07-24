@@ -8,18 +8,13 @@
 #pragma once
 
 #include "utils.h"
+#include <stdint.h>
 
 typedef enum {
     GPS_FIX_INVALID,            /*!< Not fixed */
     GPS_FIX_GPS,                /*!< GPS */
     GPS_FIX_DGPS,               /*!< Differential GPS */
 } gps_fix_t;
-
-typedef enum {
-    GPS_MODE_INVALID = 1, /*!< Not fixed */
-    GPS_MODE_2D,          /*!< 2D GPS */
-    GPS_MODE_3D           /*!< 3D GPS */
-} gps_fix_mode_t;
 
 typedef struct {
     uint8_t hour;               /*!< Hour */
@@ -37,10 +32,10 @@ typedef enum {
 typedef struct {
     int32_t altitude;           /*!< Altitude (meters) */
     gps_fix_t fix;              /*!< Fix status */
-    gps_fix_mode_t fix_mode;    /*!< Fix Mode status */
     gps_time_t tim;             /*!< time in UTC */
     bool valid;                 /*!< GPS validity */
     int16_t speed;              /*!< Ground speed, unit: km/h*10 */
+    uint16_t sats_in_use;       /*!< Number of satelites in use */
 } gps_t;
 
 extern gps_t last_raw_gps;
