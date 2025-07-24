@@ -1,9 +1,8 @@
 #include "render.h"
-#include "SEGGER_RTT.h"
-#include "metrics.h"
 
 static uint32_t last_blink_ts = 0;
 bool blink = false;
+
 static void render_normal_display() {
     if ((HAL_GetTick() - last_blink_ts) > 500) {
         blink = !blink;
@@ -28,76 +27,87 @@ static void render_normal_display() {
                   metric.gps_last_raw->tim.minute / 10);
     lcd_set_digit(LCD_DIGIT_TIME_MINUTES_UNITS,
                   metric.gps_last_raw->tim.minute % 10);
-    //SEGGER_RTT_printf(0, "Alt: %u\n", metric.gps_last_raw->altitude);
+    int32_t alt;
+    if (metric.gps_last_raw->fix > GPS_FIX_INVALID) {
+        // show separation lines
+        segs[44].s = LCD_CHAR_SEPARATION_LINES;
+        // show speed units
+        segs[35].s = LCD_CHAR_SPEED_UNITS_HKM;
+        alt = metric.gps_last_valid->altitude;
+        lcd_set_digit(LCD_DIGIT_SPEED_HUNDS,
+                      metric.gps_last_raw->speed >= 1000
+                          ? (metric.gps_last_raw->speed % 10000) / 1000
+                          : LCD_CHAR_BLANK);
+        lcd_set_digit(LCD_DIGIT_SPEED_TENS,
+                      metric.gps_last_raw->speed >= 100
+                          ? (metric.gps_last_raw->speed % 1000) / 100
+                          : LCD_CHAR_BLANK);
+        lcd_set_digit(LCD_DIGIT_SPEED_UNITS,
+                      (metric.gps_last_raw->speed % 100) / 10);
+        lcd_set_digit(LCD_DIGIT_SPEED_DECIS, metric.gps_last_raw->speed % 10);
+    } else {
+        alt = *metric.sensor_last_alt / 100;
+        lcd_set_digit(LCD_DIGIT_SPEED_HUNDS, LCD_CHAR_BLANK);
+        lcd_set_digit(LCD_DIGIT_SPEED_TENS, LCD_CHAR_BLANK);
+        lcd_set_digit(LCD_DIGIT_SPEED_UNITS, LCD_CHAR_BLANK);
+        lcd_set_digit(LCD_DIGIT_SPEED_DECIS, LCD_CHAR_BLANK);
+    }
     lcd_set_digit(LCD_DIGIT_ALTITUDE_KILOS,
-                  metric.gps_last_raw->altitude >= 1000
-                      ? (metric.gps_last_raw->altitude % 10000) / 1000
-                      : LCD_CHAR_BLANK);
+                  alt >= 1000 ? (alt % 10000) / 1000 : LCD_CHAR_BLANK);
     lcd_set_digit(LCD_DIGIT_ALTITUDE_HUNDS,
-                  metric.gps_last_raw->altitude >= 100
-                      ? (metric.gps_last_raw->altitude % 1000) / 100
-                      : LCD_CHAR_BLANK);
+                  alt >= 100 ? (alt % 1000) / 100 : LCD_CHAR_BLANK);
     lcd_set_digit(LCD_DIGIT_ALTITUDE_TENS,
-                  metric.gps_last_raw->altitude >= 10
-                      ? (metric.gps_last_raw->altitude % 100) / 10
-                      : LCD_CHAR_BLANK);
-    lcd_set_digit(LCD_DIGIT_ALTITUDE_UNITS, metric.gps_last_raw->altitude % 10);
-    // show separation lines
-    segs[44].s = LCD_CHAR_SEPARATION_LINES;
-    // show speed units
-    segs[35].s = LCD_CHAR_SPEED_UNITS_HKM;
-    lcd_set_digit(LCD_DIGIT_SPEED_HUNDS,
-                  metric.gps_last_raw->speed >= 1000
-                      ? (metric.gps_last_raw->speed % 1000) / 1000
-                      : LCD_CHAR_BLANK);
-    lcd_set_digit(LCD_DIGIT_SPEED_TENS,
-                  metric.gps_last_raw->speed >= 100
-                      ? (metric.gps_last_raw->speed % 1000) / 100
-                      : LCD_CHAR_BLANK);
-    lcd_set_digit(LCD_DIGIT_SPEED_UNITS,
-                  (metric.gps_last_raw->speed % 100) / 10);
-    lcd_set_digit(LCD_DIGIT_SPEED_DECIS, metric.gps_last_raw->speed % 10);
+                  alt >= 10 ? (alt % 100) / 10 : LCD_CHAR_BLANK);
+    lcd_set_digit(LCD_DIGIT_ALTITUDE_UNITS, alt % 10);
     uint8_t bc = 0;
+    bool is_charging = metric.bat_status->chrg_standby_status == 1 &&
+                       metric.bat_status->chrg_status == 0;
     switch (metric.bat_status->bat_level) {
         case BAT_LEVEL_0_25:
-            bc = blink ? 0x1: 0;
+            bc = blink ? 0x1 : 0;
             break;
         case BAT_LEVEL_25_50:
-            bc = 0x5;
+            bc = is_charging ? (blink ? 0x5 : 0x1) : 0x5;
             break;
         case BAT_LEVEL_50_75:
-            bc = 0x7;
+            bc = is_charging ? (blink ? 0x7 : 0x1) : 0x7;
             break;
         case BAT_LEVEL_75_100:
-            bc = 0xf;
+            bc = is_charging ? (blink ? 0xf : 0x1) : 0xf;
             break;
     }
     segs[52].s = bc;
     switch (metric.gps_last_raw->fix) {
         case GPS_FIX_INVALID:
             segs[6].s = blink ? 0x1 : 0;
-            segs[7].s = blink ? 0 : 0x1;
+            segs[7].s = blink ? 0x1 : 0;
             break;
         case GPS_FIX_GPS:
-            segs[6].s = blink ? 0xe: 0x2;
-            segs[7].s = 0x1;
-            break;
         case GPS_FIX_DGPS:
             segs[6].s = 0xe;
-            segs[7].s = 0xf;
+            segs[7].s = 0x1;
+            if (last_raw_gps.sats_in_use > 5) {
+                segs[7].s |= 0x8;
+            }
+            if (last_raw_gps.sats_in_use > 12) {
+                segs[7].s |= 0x4;
+            }
+            if (last_raw_gps.sats_in_use > 18) {
+                segs[7].s |= 0x2;
+            }
             break;
     }
     if (state.flight_start_ts > 0) {
         lcd_set_digit(LCD_DIGIT_FLIGHT_DURATION_HOUR_TENS,
-                    metric.flight_duration_in_minutes > 600
-                        ? metric.flight_duration_in_minutes / 600
-                        : LCD_CHAR_BLANK);
+                      (metric.flight_duration_in_minutes > 600)
+                          ? metric.flight_duration_in_minutes / 600
+                          : LCD_CHAR_BLANK);
         lcd_set_digit(LCD_DIGIT_FLIGHT_DURATION_HOUR_UNITS,
                       (metric.flight_duration_in_minutes % 600) / 60);
         lcd_set_digit(LCD_DIGIT_FLIGHT_DURATION_MINUTE_TENS,
                       (metric.flight_duration_in_minutes % 60) / 10);
         lcd_set_digit(LCD_DIGIT_FLIGHT_DURATION_MINUTE_UNITS,
-                      metric.flight_duration_in_minutes % 60);
+                      metric.flight_duration_in_minutes % 10);
     } else {
         lcd_set_digit(LCD_DIGIT_FLIGHT_DURATION_HOUR_TENS, LCD_CHAR_BLANK);
         lcd_set_digit(LCD_DIGIT_FLIGHT_DURATION_HOUR_UNITS, LCD_CHAR_BLANK);

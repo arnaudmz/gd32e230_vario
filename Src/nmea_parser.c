@@ -24,16 +24,18 @@ typedef struct {
 gps_parser_t parser;
 gps_t last_raw_gps = {
     .altitude = 0.0,
+    .sats_in_use = 0,
+    .speed = 0,
     .tim = {0, 0, 0, 0},
     .valid = false,
-    .speed = 0,
 };
 
 gps_t last_valid_gps = {
     .altitude = 0.0,
+    .sats_in_use = 0,
+    .speed = 0,
     .tim = {0, 0, 0, 0},
     .valid = false,
-    .speed = 0,
 };
 
 static inline uint8_t convert_two_digit2number(const char *digit_char) {
@@ -120,6 +122,9 @@ static void parse_gga(gps_parser_t *gps_parser) {
     switch (gps_parser->item_num) {
         case 6:                /* Fix status */
             gps_parser->gps->fix = (gps_fix_t) strtol(gps_parser->item_str, NULL, 10);
+            break;
+        case 7:                /* Satellites in use */
+            gps_parser->gps->sats_in_use = strtol(gps_parser->item_str, NULL, 10);
             break;
         case 9:                /* Altitude */
             //gps_parser->gps->altitude = atof(gps_parser->item_str);
