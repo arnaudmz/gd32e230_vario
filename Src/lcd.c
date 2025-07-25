@@ -31,6 +31,7 @@ static inline void lcd_init_frame() {
 }
 
 segments segs[60];
+uint32_t last_backlight_ts;
 
 typedef enum {
     LCD_DIGIT_DISPLAY_MODE_NORMAL = 0,
@@ -148,7 +149,11 @@ void lcd_set_digit(LCDDigit d, uint8_t value) {
     dm[d].lo->s += (value != LCD_CHAR_BLANK ? dm[d].extra_low_val: 0);
     dm[d].hi->s += (value != LCD_CHAR_BLANK ? dm[d].extra_hi_val: 0);
 }
+
 void lcd_display_refresh() {
+    if ((HAL_GetTick() - last_backlight_ts) > 10000) {
+        lcd_backlight_off();
+    }
     spi_out_single_val(0xb0);
     spi_out_single_val(0x10);
     spi_out_single_val(0x00);
@@ -157,7 +162,7 @@ void lcd_display_refresh() {
     }
 }
 
-static void lcd_wipe() {
+void lcd_wipe() {
    memset(segs, 0, sizeof(segs));
 }
 
@@ -169,7 +174,6 @@ void lcd_full() {
 #define PORTB_ENABLED_GPIOS (GPIO_PIN_0 | GPIO_PIN_1 | GPIO_PIN_5 | GPIO_PIN_7)
 
 static void lcd_gpios_config() {
-
     gpio_mode_set(GPIOB, GPIO_MODE_OUTPUT, GPIO_PUPD_NONE, PORTB_ENABLED_GPIOS);
     gpio_output_options_set(GPIOB, GPIO_OTYPE_PP, GPIO_OSPEED_50MHZ, PORTB_ENABLED_GPIOS);
     gpio_mode_set(GPIOA, GPIO_MODE_OUTPUT, GPIO_PUPD_NONE, PORTA_ENABLED_GPIOS);
@@ -191,10 +195,19 @@ void lcd_init() {
     delay_1ms(20);
     lcd_wipe();
     delay_1ms(2);
-    gpio_bit_reset(GPIOB, GPIO_PIN_7);
+    lcd_backlight_off();
     delay_1ms(2);
 }
 
 void lcd_suspend() {
     gpio_bit_reset(GPIOB, GPIO_PIN_5);
+}
+
+void lcd_backlight_on() {
+    last_backlight_ts = HAL_GetTick();
+    gpio_bit_set(GPIOB, GPIO_PIN_7);
+}
+
+void lcd_backlight_off() {
+    gpio_bit_reset(GPIOB, GPIO_PIN_7);
 }

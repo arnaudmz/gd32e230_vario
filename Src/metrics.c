@@ -11,7 +11,7 @@ void metrics_init(int32_t *last_alt, int32_t *last_temp, gps_t *last_raw, gps_t 
 }
 
 void metrics_update() {
-  int32_t new_alt = metric.alt * 9 / 10 + *(metric.sensor_last_alt) / 10;
+  int32_t new_alt = metric.alt * 19 / 20 + *(metric.sensor_last_alt) / 20;
   metric.delta_alt = (new_alt / 10 - metric.alt / 10);
   metric.alt = new_alt;
 }

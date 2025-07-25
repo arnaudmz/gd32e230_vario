@@ -38,7 +38,10 @@ void lcd_init();
 void lcd_set_digit(LCDDigit d, uint8_t value);
 void lcd_display_refresh();
 void lcd_suspend();
+void lcd_wipe();
 void lcd_full();
+void lcd_backlight_on();
+void lcd_backlight_off();
 
 typedef struct __attribute__((packed)) {
     uint8_t padding:4;

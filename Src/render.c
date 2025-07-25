@@ -137,6 +137,13 @@ static void render_startup_display() {
     }
 }
 
+static void render_shutdown_display() {
+    int8_t seconds = 3 - ((HAL_GetTick() - state.shutdown_start_ts) / 1000);
+    if (seconds >= 0) {
+        lcd_set_digit(LCD_DIGIT_VARIO_UNITS, seconds);
+    }
+}
+
 void render_compute_display() {
     switch (state.run_mode) {
         case RUN_MODE_STARTUP:
@@ -144,6 +151,9 @@ void render_compute_display() {
             break;
         case RUN_MODE_RUNNING:
             render_normal_display();
+            break;
+        case RUN_MODE_SHUTING_DOWN:
+            render_shutdown_display();
             break;
         default:
             break;

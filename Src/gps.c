@@ -4,7 +4,7 @@
 
 #define USART1_RDATA_ADDRESS      ((uint32_t)&USART_RDATA(USART1))
 
-uint8_t gps_buffer[256];
+uint8_t gps_buffer[1200];
 uint32_t gps_buffer_len = 0;
 uint32_t gps_buffer_has_content = 0;
 
@@ -33,6 +33,7 @@ static void gps_usart_init() {
 }
 
 void gps_init() {
+    rcu_periph_clock_enable(RCU_DMA);
     gps_gpios_config();
 }
 
@@ -48,64 +49,59 @@ void gps_suspend() {
     gpio_bit_reset(GPIOA, GPIO_PIN_8);
 }
 
-uint8_t first_byte;
-uint8_t valid_cur_buf;
-
-void gps_wait_for_next_frame() {
-    first_byte = 1;
-    valid_cur_buf = 0;
-    usart_interrupt_enable(USART1,USART_INT_RBNE);
-    while(!gps_buffer_has_content);
-    gps_buffer[gps_buffer_len] = 0;
+static void arm_dma() {
     gps_buffer_has_content = 0;
-    gps_buffer_len = 0;
+    dma_parameter_struct dma_init_struct;
+    dma_deinit(DMA_CH4);
+    dma_init_struct.direction = DMA_PERIPHERAL_TO_MEMORY;
+    dma_init_struct.memory_addr = (uint32_t)gps_buffer;
+    dma_init_struct.memory_inc = DMA_MEMORY_INCREASE_ENABLE;
+    dma_init_struct.memory_width = DMA_MEMORY_WIDTH_8BIT;
+    dma_init_struct.number = sizeof(gps_buffer) - 1;
+    dma_init_struct.periph_addr = USART1_RDATA_ADDRESS;
+    dma_init_struct.periph_inc = DMA_PERIPH_INCREASE_DISABLE;
+    dma_init_struct.periph_width = DMA_PERIPHERAL_WIDTH_8BIT;
+    dma_init_struct.priority = DMA_PRIORITY_ULTRA_HIGH;
+    dma_init(DMA_CH4, &dma_init_struct);
+
+    dma_circulation_disable(DMA_CH4);
+    dma_memory_to_memory_disable(DMA_CH4);
+
+    dma_channel_enable(DMA_CH4);
+    usart_dma_receive_config(USART1, USART_DENR_ENABLE);
+    nvic_irq_enable(DMA_Channel3_4_IRQn, 0U);
+    dma_interrupt_enable(DMA_CH4, DMA_INT_FLAG_HTF);
 }
 
-uint8_t start_buf[6];
-uint8_t cur_buf_len;
+bool gps_gather_next_frame() {
+    static bool is_dma_armed = false;
+    if (!is_dma_armed) {
+        arm_dma();
+        is_dma_armed = true;
+    }
+    if (!gps_buffer_has_content) {
+        return false;
+    }
+    is_dma_armed = false;
+    gps_buffer_len =
+        (sizeof(gps_buffer) - 1) - dma_transfer_number_get(DMA_CH4);
+    //SEGGER_RTT_printf(0, "Got %u bytes\n", gps_buffer_len);
+    gps_buffer[gps_buffer_len] = 0;
+    //SEGGER_RTT_printf(0, "\n***%s***\n",gps_buffer);
+    return true;
+}
 
 void USART1_IRQHandler(void) {
-    if(RESET != usart_interrupt_flag_get(USART1, USART_INT_FLAG_RBNE)){
-        if (first_byte == 1) {
-            usart_interrupt_enable(USART1,USART_INT_IDLE);
-            first_byte = 0;
-        }
-        uint8_t c = usart_data_receive(USART1);
-        if (c == '$') {
-            start_buf[0] = c;
-            cur_buf_len = 1;
-            valid_cur_buf = 0;
-            return;
-        }
-        if (!valid_cur_buf) {
-            if (cur_buf_len < 6) {
-                start_buf[cur_buf_len++] = c;
-            }
-            if (cur_buf_len == 6) {
-                if ((start_buf[1] == 'G' && start_buf[2] == 'N' &&
-                     start_buf[3] == 'R' && start_buf[4] == 'M' &&
-                     start_buf[5] == 'C') ||
-                    (start_buf[1] == 'G' && start_buf[2] == 'N' &&
-                     start_buf[3] == 'G' && start_buf[4] == 'G' &&
-                     start_buf[5] == 'A')) {
-                    if((gps_buffer_len + 6) < sizeof(gps_buffer)) {
-                        memcpy(&gps_buffer[gps_buffer_len], start_buf, 6);
-                        gps_buffer_len += 6;
-                        valid_cur_buf = 1;
-                    }
-                }
-            }
-            return;
-        }
-        /* receive data */
-        if(gps_buffer_len < sizeof(gps_buffer) - 1) {
-            gps_buffer[gps_buffer_len++] = c;
-        }
-    }
     if(RESET != usart_interrupt_flag_get(USART1, USART_INT_FLAG_IDLE)){
         usart_interrupt_flag_clear(USART1, USART_INT_FLAG_IDLE);
         usart_interrupt_disable(USART1,USART_INT_IDLE);
-        usart_interrupt_disable(USART1,USART_INT_RBNE);
         gps_buffer_has_content = 1;
+    }
+}
+
+void DMA_Channel3_4_IRQHandler(void) {
+    if(dma_interrupt_flag_get(DMA_CH4, DMA_INT_FLAG_HTF)){
+        dma_interrupt_flag_clear(DMA_CH4, DMA_INT_FLAG_HTF);
+        usart_interrupt_enable(USART1,USART_INT_IDLE);
     }
 }

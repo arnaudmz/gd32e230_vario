@@ -1,4 +1,6 @@
 #include "state.h"
+#include "gd32e23x_gpio.h"
+#include "lcd.h"
 
 State state = {
     .run_mode = RUN_MODE_STARTUP,
@@ -18,13 +20,17 @@ static void state_compute_flight_duration() {
 
 void state_compute(ButtonEvent e) {
     static uint32_t slow_first_ts = 0;
+    uint32_t now = HAL_GetTick();
+    if (e == BUTTON_EVENT_TILT) {
+        lcd_backlight_on();
+    }
     switch (state.run_mode) {
         case RUN_MODE_STARTUP:
-            if ((HAL_GetTick() / 1000) > 3) {
+            if ((now / 1000) > 3) {
                 state.run_mode = RUN_MODE_SHUTDOWN;
                 return;
             }
-            if (e == BUTTON_EVENT_SHORT_RIGHT) {
+            if (e == BUTTON_EVENT_RIGHT_PRESS) {
                 state.run_mode = RUN_MODE_NORMAL_INIT;
             }
             break;
@@ -32,9 +38,10 @@ void state_compute(ButtonEvent e) {
             state.run_mode = RUN_MODE_RUNNING;
             break;
         case RUN_MODE_RUNNING:
-            if (e == BUTTON_EVENT_LONG_LEFT) {
-                state.run_mode = RUN_MODE_SHUTDOWN;
-                return;
+            if (e == BUTTON_EVENT_LEFT_PRESS) {
+                state.shutdown_start_ts = now ;
+                state.run_mode = RUN_MODE_SHUTING_DOWN;
+                lcd_wipe();
             }
             switch (state.flight_state) {
                 case FLIGHT_STATE_GPS_INIT:
@@ -66,6 +73,14 @@ void state_compute(ButtonEvent e) {
                 default:
                     break;
             }
+            break;
+        case RUN_MODE_SHUTING_DOWN:
+          if (((HAL_GetTick() - state.shutdown_start_ts) > 3000) &&
+              (gpio_input_bit_get(GPIOA, GPIO_PIN_0) == RESET)) {
+                state.run_mode = RUN_MODE_SHUTDOWN;
+          } else if (gpio_input_bit_get(GPIOA, GPIO_PIN_0) == RESET) {
+                state.run_mode = RUN_MODE_RUNNING;
+          }
             break;
         default:
             break;

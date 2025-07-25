@@ -118,7 +118,6 @@ Warning : SPI is 9 bits!!!
 - [PA0] → Left button (Wakeup)
 - [PA1] → Right button
 
-
 ## Tilt Sensor
 ### GPIO
 - [PB4] → Tilt sensor
@@ -160,14 +159,15 @@ $GAGSV,1,1,0,7*43
 ## TODO
 - [ ] Deal with negative altitudes or temperatures
 - [X] Display ↓ and ↑ arrows in vario
-- [~] Buttons
+- [X] Buttons
 - [X] Power Consumption
 - [X] Stop / Start
-- [~] USART handling
+- [X] USART handling
 - [X] GPS Parsing
-- [~] Flight Start/Stop
+- [X] Flight Start/Stop
 - [X] Battery level
 - [X] Graceful Startup
 - [ ] Power consumption in runtime (40 mA!)
-- [ ] Charging mode
+- [X] Charging mode
 - [ ] Tilt?
+- [X] use DMA for USART reading

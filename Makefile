@@ -50,23 +50,25 @@ Src/system.c \
 Src/temp_press.c \
 Drivers/CMSIS/GD/GD32E23x/Source/system_gd32e23x.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_adc.c \
-Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_dbg.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_dma.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_exti.c \
-Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_fmc.c \
-Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_fwdgt.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_gpio.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_i2c.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_misc.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_pmu.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_rcu.c \
-Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_rtc.c \
+Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_syscfg.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_timer.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_usart.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_spi.c \
 Drivers/SEGGER_RTT_V850/RTT/SEGGER_RTT.c \
 Drivers/SEGGER_RTT_V850/RTT/SEGGER_RTT_printf.c \
 Drivers/SEGGER_RTT_V850/Syscalls/SEGGER_RTT_Syscalls_GCC.c
+
+# Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_fmc.c \
+# Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_fwdgt.c \
+# Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_dbg.c \
+# Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_rtc.c \
 
 
 # ASM sources

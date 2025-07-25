@@ -50,6 +50,7 @@ OF SUCH DAMAGE.
 #include "gd32e23x_rcu.h"
 #include "gd32e23x_rtc.h"
 #include "gd32e23x_spi.h"
+#include "gd32e23x_syscfg.h"
 #include "gd32e23x_timer.h"
 #include "gd32e23x_usart.h"
 #include "gd32e23x_wwdgt.h"
