@@ -1,4 +1,6 @@
 #include "render.h"
+#include "lcd.h"
+#include "metrics.h"
 
 static uint32_t last_blink_ts = 0;
 bool blink = false;
@@ -10,7 +12,10 @@ static void render_normal_display() {
     }
     lcd_set_digit(LCD_DIGIT_VARIO_TENS,
                 metric.delta_alt < 0 ? LCD_CHAR_MINUS : LCD_CHAR_BLANK);
-    segs[51].s = metric.delta_alt < 0 ? LCD_CHAR_DOWN_ARROW : LCD_CHAR_UP_ARROW;
+    segs[51].s =
+        metric.delta_alt < 0
+            ? LCD_CHAR_DOWN_ARROW
+            : (metric.delta_alt == 0 ? 0 : LCD_CHAR_UP_ARROW);
     lcd_set_digit(LCD_DIGIT_VARIO_UNITS, abs(metric.delta_alt / 10));
     lcd_set_digit(LCD_DIGIT_VARIO_DECIS, abs(metric.delta_alt % 10));
     lcd_set_digit(LCD_DIGIT_TEMPERATURE_TENS,
@@ -131,16 +136,74 @@ static void render_normal_display() {
 }
 
 static void render_startup_display() {
-    int8_t seconds = 3 - (HAL_GetTick() / 1000);
-    if (seconds >= 0) {
-        lcd_set_digit(LCD_DIGIT_VARIO_UNITS, seconds);
+    int8_t step = 7 - (HAL_GetTick() / 500);
+    switch (step) {
+        case 6:
+            segs[48].s = 0x5;
+            segs[47].s = 0xf;
+            break;
+        case 5:
+            segs[48].s = 0x5;
+            segs[47].s = 0x7;
+            break;
+        case 4:
+            segs[48].s = 0x5;
+            segs[47].s = 0x3;
+            break;
+        case 3:
+            segs[48].s = 0x5;
+            segs[47].s = 0x1;
+            break;
+        case 2:
+            segs[48].s = 0x5;
+            segs[47].s = 0x0;
+            break;
+        case 1:
+            segs[48].s = 0x4;
+            segs[47].s = 0x0;
+            break;
+        case 0:
+            segs[48].s = 0x0;
+            segs[47].s = 0x0;
+            break;
+        default:
+            break;
     }
 }
 
 static void render_shutdown_display() {
-    int8_t seconds = 3 - ((HAL_GetTick() - state.shutdown_start_ts) / 1000);
-    if (seconds >= 0) {
-        lcd_set_digit(LCD_DIGIT_VARIO_UNITS, seconds);
+    int8_t step = 7 - ((HAL_GetTick()  - state.shutdown_start_ts) / 200);
+    switch (step) {
+        case 7:
+            segs[48].s = 0x5;
+            segs[47].s = 0xf;
+            break;
+        case 6:
+            segs[48].s = 0x5;
+            segs[47].s = 0x7;
+            break;
+        case 5:
+            segs[48].s = 0x5;
+            segs[47].s = 0x3;
+            break;
+        case 4:
+            segs[48].s = 0x5;
+            segs[47].s = 0x1;
+            break;
+        case 3:
+            segs[48].s = 0x5;
+            segs[47].s = 0x0;
+            break;
+        case 2:
+            segs[48].s = 0x4;
+            segs[47].s = 0x0;
+            break;
+        case 1:
+            segs[48].s = 0x0;
+            segs[47].s = 0x0;
+            break;
+        default:
+            break;
     }
 }
 

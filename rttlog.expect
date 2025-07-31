@@ -1,7 +1,7 @@
 #!/usr/bin/expect
 spawn telnet 127.0.0.1 4444
 
-expect > {send "rtt setup 0x20000000 0x1000 \"SEGGER RTT\"\n"}
+expect > {send "rtt setup 0x20000000 0x1000 \"\"\n"}
 
 expect > {send "rtt start\n"}
 

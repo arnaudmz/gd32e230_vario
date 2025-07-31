@@ -75,7 +75,7 @@ void state_compute(ButtonEvent e) {
             }
             break;
         case RUN_MODE_SHUTING_DOWN:
-          if (((HAL_GetTick() - state.shutdown_start_ts) > 3000) &&
+          if (((HAL_GetTick() - state.shutdown_start_ts) > 1500) &&
               (gpio_input_bit_get(GPIOA, GPIO_PIN_0) == RESET)) {
                 state.run_mode = RUN_MODE_SHUTDOWN;
           } else if (gpio_input_bit_get(GPIOA, GPIO_PIN_0) == RESET) {

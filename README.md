@@ -160,7 +160,7 @@ $GAGSV,1,1,0,7*43
 - [ ] Deal with negative altitudes or temperatures
 - [X] Display ↓ and ↑ arrows in vario
 - [X] Buttons
-- [X] Power Consumption
+- [X] Power Consumption is sleep state
 - [X] Stop / Start
 - [X] USART handling
 - [X] GPS Parsing
@@ -168,6 +168,7 @@ $GAGSV,1,1,0,7*43
 - [X] Battery level
 - [X] Graceful Startup
 - [ ] Power consumption in runtime (40 mA!)
+- [~] Try WFE/WFI in delay_1ms (to test)
 - [X] Charging mode
 - [ ] Tilt?
 - [X] use DMA for USART reading

@@ -111,6 +111,6 @@ void temp_press_get_values() {
     i2c_send_cmd(HP293N_GET_TEMP_ALT);
     // STEP THREE: GATHER DATA
     i2c_read_bytes(data, 6);
-    last_temp = ((data[0] << 16) | (data[1] << 8) | data[2]) - 200;
+    last_temp = ((data[0] << 16) | (data[1] << 8) | data[2]) - 75;
     last_alt = (data[3] << 16) | (data[4] << 8) | data[5];
 }
