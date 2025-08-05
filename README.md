@@ -157,7 +157,7 @@ $GLGSV,1,1,0,1*48
 $GAGSV,1,1,0,7*43
 ```
 ## TODO
-- [ ] Deal with negative altitudes or temperatures
+- [X] Deal with negative altitudes or temperatures
 - [X] Display ↓ and ↑ arrows in vario
 - [X] Buttons
 - [X] Power Consumption is sleep state
@@ -167,8 +167,9 @@ $GAGSV,1,1,0,7*43
 - [X] Flight Start/Stop
 - [X] Battery level
 - [X] Graceful Startup
-- [ ] Power consumption in runtime (40 mA!)
+- [~] Power consumption in runtime (40 mA!)
 - [~] Try WFE/WFI in delay_1ms (to test)
 - [X] Charging mode
-- [ ] Tilt?
+- [ ] Tilt (what usage?)
 - [X] use DMA for USART reading
+- [X] Compute and display L/D ratio

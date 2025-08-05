@@ -1,8 +1,15 @@
 #include "temp_press.h"
+#include <stdint.h>
 
 #define I2C1_SLAVE_ADDRESS (0x76 << 1)
 #define HP293N_ADC_FULL_RES 0b01000000
 #define HP293N_GET_TEMP_ALT 0x11
+
+typedef union {
+    uint8_t bytes[4];
+    int32_t value;
+} PackedInt32;
+
 int32_t last_temp;
 int32_t last_alt;
 
@@ -104,6 +111,7 @@ void temp_press_start_adc_conv() {
 }
 
 void temp_press_get_values() {
+    PackedInt32 temp, alt;
     uint8_t data[6];
     // Wait for data readiness
     while ((HAL_GetTick() - last_conv_ts) < 140);
@@ -111,6 +119,14 @@ void temp_press_get_values() {
     i2c_send_cmd(HP293N_GET_TEMP_ALT);
     // STEP THREE: GATHER DATA
     i2c_read_bytes(data, 6);
-    last_temp = ((data[0] << 16) | (data[1] << 8) | data[2]) - 75;
-    last_alt = (data[3] << 16) | (data[4] << 8) | data[5];
+    temp.bytes[0] = data[2];
+    temp.bytes[1] = data[1];
+    temp.bytes[2] = data[0];
+    temp.bytes[3] = (data[0] == 0xff) ? 0xff : 0;
+    alt.bytes[0] = data[5];
+    alt.bytes[1] = data[4];
+    alt.bytes[2] = data[3];
+    alt.bytes[3] = (data[3] == 0xff) ? 0xff : 0;
+    last_temp = temp.value - 75;
+    last_alt = alt.value;
 }

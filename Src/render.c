@@ -1,6 +1,4 @@
 #include "render.h"
-#include "lcd.h"
-#include "metrics.h"
 
 static uint32_t last_blink_ts = 0;
 bool blink = false;
@@ -18,9 +16,18 @@ static void render_normal_display() {
             : (metric.delta_alt == 0 ? 0 : LCD_CHAR_UP_ARROW);
     lcd_set_digit(LCD_DIGIT_VARIO_UNITS, abs(metric.delta_alt / 10));
     lcd_set_digit(LCD_DIGIT_VARIO_DECIS, abs(metric.delta_alt % 10));
+
+    // Display temperature
+    if (*(metric.sensor_last_temp) <= -1000) {
+        segs[5].s = 0x2;
+    }
     lcd_set_digit(LCD_DIGIT_TEMPERATURE_TENS,
-                  *(metric.sensor_last_temp) / 1000);
-    lcd_set_digit(LCD_DIGIT_TEMPERATURE_UNITS, (*(metric.sensor_last_temp) / 100) % 10);
+                  abs(*(metric.sensor_last_temp)) > 1000
+                      ? abs(*(metric.sensor_last_temp)) / 1000
+                      : (*(metric.sensor_last_temp) <= 0) ? LCD_CHAR_MINUS: LCD_CHAR_BLANK);
+    lcd_set_digit(LCD_DIGIT_TEMPERATURE_UNITS, (abs(*(metric.sensor_last_temp)) / 100) % 10);
+
+    // Display time
     lcd_set_digit(LCD_DIGIT_TIME_HOURS_TENS,
                   ((metric.gps_last_raw->tim.hour + 2) % 24) / 10);
     lcd_set_digit(LCD_DIGIT_TIME_HOURS_UNITS,
@@ -49,13 +56,28 @@ static void render_normal_display() {
                           : LCD_CHAR_BLANK);
         lcd_set_digit(LCD_DIGIT_SPEED_UNITS,
                       (metric.gps_last_raw->speed % 100) / 10);
-        lcd_set_digit(LCD_DIGIT_SPEED_DECIS, metric.gps_last_raw->speed % 10);
+        if (metric.delta_alt < 0) {
+            // display L/D ratio
+            int32_t ld =
+                100 * metric.gps_last_raw->speed / (36 * -metric.delta_alt);
+            lcd_set_digit(LCD_DIGIT_LD_RATIO_TENS,
+                          ld >= 100 ? (ld % 1000) / 100 : LCD_CHAR_BLANK);
+            lcd_set_digit(LCD_DIGIT_LD_RATIO_UNITS, (ld % 100) / 10);
+            lcd_set_digit(LCD_DIGIT_LD_RATIO_DECIS, ld % 10);
+        } else {
+            lcd_set_digit(LCD_DIGIT_LD_RATIO_TENS, LCD_CHAR_BLANK);
+            lcd_set_digit(LCD_DIGIT_LD_RATIO_UNITS, LCD_CHAR_BLANK);
+            lcd_set_digit(LCD_DIGIT_LD_RATIO_DECIS, LCD_CHAR_BLANK);
+        }
     } else {
         alt = *metric.sensor_last_alt / 100;
         lcd_set_digit(LCD_DIGIT_SPEED_HUNDS, LCD_CHAR_BLANK);
         lcd_set_digit(LCD_DIGIT_SPEED_TENS, LCD_CHAR_BLANK);
         lcd_set_digit(LCD_DIGIT_SPEED_UNITS, LCD_CHAR_BLANK);
         lcd_set_digit(LCD_DIGIT_SPEED_DECIS, LCD_CHAR_BLANK);
+    }
+    if (alt < 0) {
+        alt = 0;
     }
     lcd_set_digit(LCD_DIGIT_ALTITUDE_KILOS,
                   alt >= 1000 ? (alt % 10000) / 1000 : LCD_CHAR_BLANK);
@@ -121,16 +143,16 @@ static void render_normal_display() {
     }
     switch (state.flight_state) {
         case FLIGHT_STATE_GROUNDED:
-            segs[5].s = 0x4;
+            segs[5].s |= 0x4;
             break;
         case FLIGHT_STATE_FLYING:
-            segs[5].s = 0x8;
+            segs[5].s |= 0x8;
             break;
         case FLIGHT_STATE_MAYBE_LANDING:
-            segs[5].s = 0xc;
+            segs[5].s |= 0xc;
             break;
         default:
-            segs[5].s = 0x0;
+            segs[5].s &= ~0xc;
             break;
     }
 }

@@ -28,8 +28,8 @@ void system_init() {
 void delay_1ms(uint32_t count) {
     delay = count;
     while (0U != delay) {
-        __WFE();
-        __WFE();
+        //pmu_to_sleepmode(WFI_CMD);
+        pmu_to_sleepmode(WFE_CMD);
     }
 }
 
