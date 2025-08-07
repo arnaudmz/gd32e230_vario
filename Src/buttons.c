@@ -1,10 +1,4 @@
 #include "buttons.h"
-#include "gd32e23x.h"
-#include "gd32e23x_exti.h"
-#include "gd32e23x_gpio.h"
-#include "gd32e23x_misc.h"
-#include "system.h"
-#include <stdint.h>
 
 void buttons_init() {
     gpio_mode_set(GPIOA, GPIO_MODE_INPUT, GPIO_PUPD_NONE, GPIO_PIN_0 | GPIO_PIN_1);
@@ -67,6 +61,6 @@ void EXTI0_1_IRQHandler(void) {
 }
 
 void EXTI4_15_IRQHandler(void) {
-    SEGGER_RTT_printf(0,"tilt\n");
+    //SEGGER_RTT_printf(0,"tilt\n");
     exti_interrupt_flag_clear(EXTI_4);
 }

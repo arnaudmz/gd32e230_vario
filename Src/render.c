@@ -1,4 +1,7 @@
 #include "render.h"
+#include "config.h"
+#include "lcd.h"
+#include "state.h"
 
 static uint32_t last_blink_ts = 0;
 bool blink = false;
@@ -29,14 +32,21 @@ static void render_normal_display() {
 
     // Display time
     lcd_set_digit(LCD_DIGIT_TIME_HOURS_TENS,
-                  ((metric.gps_last_raw->tim.hour + 2) % 24) / 10);
+                  ((metric.gps_last_raw->tim.hour +
+                    (config_get()->utc_offset_minutes / 60)) %
+                   24) /
+                      10);
     lcd_set_digit(LCD_DIGIT_TIME_HOURS_UNITS,
-                  ((metric.gps_last_raw->tim.hour + 2) % 24) % 10);
+                  ((metric.gps_last_raw->tim.hour +
+                    (config_get()->utc_offset_minutes / 60)) %
+                   24) %
+                      10);
     if(blink) {
         segs[57].s &= 0x7;
     }
     lcd_set_digit(LCD_DIGIT_TIME_MINUTES_TENS,
-                  metric.gps_last_raw->tim.minute / 10);
+                  (metric.gps_last_raw->tim.minute)
+                   / 10);
     lcd_set_digit(LCD_DIGIT_TIME_MINUTES_UNITS,
                   metric.gps_last_raw->tim.minute % 10);
     int32_t alt;
@@ -229,6 +239,28 @@ static void render_shutdown_display() {
     }
 }
 
+static void render_setting_tz() {
+    if ((HAL_GetTick() - last_blink_ts) > 500) {
+        blink = !blink;
+        last_blink_ts = HAL_GetTick();
+    }
+    if (blink) {
+      lcd_set_digit(LCD_DIGIT_ALTITUDE_KILOS, config_get()->utc_offset_minutes < 0
+                                              ? LCD_CHAR_MINUS
+                                              : LCD_CHAR_BLANK);
+      lcd_set_digit(LCD_DIGIT_ALTITUDE_HUNDS,
+                    abs(config_get()->utc_offset_minutes / 60) / 10);
+      lcd_set_digit(LCD_DIGIT_ALTITUDE_TENS,
+                    abs(config_get()->utc_offset_minutes / 60) % 10);
+        segs[50].s = 0x8;
+        segs[40].s &= ~0x1;
+    } else {
+      lcd_set_digit(LCD_DIGIT_ALTITUDE_KILOS, LCD_CHAR_BLANK);
+      lcd_set_digit(LCD_DIGIT_ALTITUDE_HUNDS, LCD_CHAR_BLANK);
+      lcd_set_digit(LCD_DIGIT_ALTITUDE_TENS, LCD_CHAR_BLANK);
+    }
+}
+
 void render_compute_display() {
     switch (state.run_mode) {
         case RUN_MODE_STARTUP:
@@ -239,6 +271,9 @@ void render_compute_display() {
             break;
         case RUN_MODE_SHUTING_DOWN:
             render_shutdown_display();
+            break;
+        case RUN_MODE_SETTING_TZ:
+            render_setting_tz();
             break;
         default:
             break;

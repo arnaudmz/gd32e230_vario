@@ -39,6 +39,7 @@ BUILD_DIR = build
 C_SOURCES =  \
 Src/battery.c \
 Src/buttons.c \
+Src/config.c \
 Src/lcd.c \
 Src/gps.c \
 Src/main.c \
@@ -52,6 +53,7 @@ Drivers/CMSIS/GD/GD32E23x/Source/system_gd32e23x.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_adc.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_dma.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_exti.c \
+Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_fmc.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_gpio.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_i2c.c \
 Drivers/GD32E23x_standard_peripheral/Source/gd32e23x_misc.c \

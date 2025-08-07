@@ -1,5 +1,6 @@
 #include "battery.h"
 #include "buttons.h"
+#include "config.h"
 #include "gps.h"
 #include "lcd.h"
 #include "metrics.h"
@@ -23,6 +24,7 @@ static void shutdown() {
 int main(void) {
     static uint32_t last_temp_press_ts = 0;
     static uint32_t last_battery_ts = 0;
+    config_init();
     system_init();
     buttons_init();
     lcd_init();

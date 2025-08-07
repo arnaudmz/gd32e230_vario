@@ -173,3 +173,4 @@ $GAGSV,1,1,0,7*43
 - [ ] Tilt (what usage?)
 - [X] use DMA for USART reading
 - [X] Compute and display L/D ratio
+- [X] TimeZone setting

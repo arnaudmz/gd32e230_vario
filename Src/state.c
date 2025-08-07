@@ -1,4 +1,6 @@
 #include "state.h"
+#include "buttons.h"
+#include "config.h"
 #include "gd32e23x_gpio.h"
 #include "lcd.h"
 
@@ -38,10 +40,18 @@ void state_compute(ButtonEvent e) {
             state.run_mode = RUN_MODE_RUNNING;
             break;
         case RUN_MODE_RUNNING:
-            if (e == BUTTON_EVENT_LEFT_PRESS) {
-                state.shutdown_start_ts = now ;
-                state.run_mode = RUN_MODE_SHUTING_DOWN;
-                lcd_wipe();
+            switch (e) {
+                case BUTTON_EVENT_LEFT_PRESS:
+                    state.shutdown_start_ts = now ;
+                    state.run_mode = RUN_MODE_SHUTING_DOWN;
+                    lcd_wipe();
+                    break;
+                case BUTTON_EVENT_RIGHT_PRESS:
+                    state.run_mode = RUN_MODE_SETTING_TZ;
+                    lcd_wipe();
+                    break;
+                default:
+                    break;
             }
             switch (state.flight_state) {
                 case FLIGHT_STATE_GPS_INIT:
@@ -70,6 +80,23 @@ void state_compute(ButtonEvent e) {
                     } else {
                         state.flight_state = FLIGHT_STATE_FLYING;
                     }
+                default:
+                    break;
+            }
+            break;
+        case RUN_MODE_SETTING_TZ:
+            switch (e) {
+                case BUTTON_EVENT_LEFT_PRESS:
+                    config_get()->utc_offset_minutes += 60;
+                    if (config_get()->utc_offset_minutes > 720) {
+                        config_get()->utc_offset_minutes = -720;
+                    }
+                    break;
+                case BUTTON_EVENT_RIGHT_PRESS:
+                    config_save();
+                    state.run_mode = RUN_MODE_RUNNING;
+                    lcd_wipe();
+                    break;
                 default:
                     break;
             }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "battery.h"
+#include "config.h"
 #include "lcd.h"
 #include "nmea_parser.h"
 #include "metrics.h"
