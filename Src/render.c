@@ -21,9 +21,7 @@ static void render_normal_display() {
     lcd_set_digit(LCD_DIGIT_VARIO_DECIS, abs(metric.delta_alt % 10));
 
     // Display temperature
-    if (*(metric.sensor_last_temp) <= -1000) {
-        segs[5].s = 0x2;
-    }
+    segs[5].s = (*(metric.sensor_last_temp) <= -1000) ? 0x2 : 0;
     lcd_set_digit(LCD_DIGIT_TEMPERATURE_TENS,
                   abs(*(metric.sensor_last_temp)) > 1000
                       ? abs(*(metric.sensor_last_temp)) / 1000
@@ -121,10 +119,9 @@ static void render_normal_display() {
             break;
         case GPS_FIX_GPS:
         case GPS_FIX_DGPS:
-            segs[6].s = 0xe;
-            segs[7].s = 0x1;
+            segs[6].s = 0x0;
             if (last_raw_gps.sats_in_use > 5) {
-                segs[7].s |= 0x8;
+                segs[7].s = 0x8;
             }
             if (last_raw_gps.sats_in_use > 12) {
                 segs[7].s |= 0x4;
