@@ -189,17 +189,12 @@ void lcd_init() {
     gpio_bit_set(GPIOB, GPIO_PIN_5);
     // Reset off
     gpio_bit_set(GPIOB, GPIO_PIN_0);
-    delay_1ms(10);
     gpio_bit_reset(GPIOB, GPIO_PIN_0);
-    delay_1ms(10);
+    delay_1ms(1);
     gpio_bit_set(GPIOB, GPIO_PIN_0);
-    delay_1ms(10);
     lcd_init_frame();
-    delay_1ms(10);
     lcd_wipe();
-    delay_1ms(1);
     lcd_backlight_off();
-    delay_1ms(1);
 }
 
 void lcd_suspend() {
