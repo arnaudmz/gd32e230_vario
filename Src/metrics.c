@@ -30,6 +30,7 @@ void metrics_update() {
   }
   alt_hist[ARRAY_SIZE(alt_hist) - 1] = metric.alt;
   metric.delta_alt = (metric.alt - alt_hist[0]) / 100;
+  metric.last_delta_alt = *(metric.sensor_last_alt) - alt_hist[0];
   //SEGGER_RTT_printf(0, "0 = %d, l=%d, d=%d\n", alt_hist[0], metric.alt, metric.delta_alt);
   last_alt_delta_ts = now;
 }

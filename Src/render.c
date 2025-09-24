@@ -14,7 +14,7 @@ static void render_normal_display() {
     lcd_set_digit(LCD_DIGIT_VARIO_TENS,
                 metric.delta_alt < 0 ? LCD_CHAR_MINUS : LCD_CHAR_BLANK);
     segs[51].s =
-        metric.delta_alt < 0
+        metric.last_delta_alt < 0
             ? LCD_CHAR_DOWN_ARROW
             : (metric.delta_alt == 0 ? 0 : LCD_CHAR_UP_ARROW);
     lcd_set_digit(LCD_DIGIT_VARIO_UNITS, abs(metric.delta_alt / 10));
